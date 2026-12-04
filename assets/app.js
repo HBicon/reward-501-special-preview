@@ -430,7 +430,7 @@
     return Object.values(RULE_DATA).find(
       (rule) =>
         rule.key === type &&
-        rule.key !== editingKey &&
+        !(editingKey && rule.key === editingKey) &&
         rule.status === "已发布" &&
         rule.channels.some((usedChannel) =>
           selectedChannels.some((selectedChannel) => channelsShareHierarchy(usedChannel, selectedChannel))
@@ -1054,6 +1054,7 @@ snapshot_on: order_created</div>
   function handleAction(action, trigger) {
     switch (action) {
       case "new-rule":
+        state.editor.ruleKey = null;
         buildRuleForm();
         break;
       case "view-rule":
