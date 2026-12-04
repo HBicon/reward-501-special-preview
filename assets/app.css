@@ -34,6 +34,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   min-width: 320px;
   scroll-behavior: smooth;
@@ -284,7 +288,7 @@ svg {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -819,6 +823,14 @@ svg {
   border-collapse: separate;
   border-spacing: 0;
   font-size: 12px;
+}
+
+.record-table {
+  min-width: 1120px;
+}
+
+#rule-table {
+  min-width: 1020px;
 }
 
 .data-table th {
@@ -1560,8 +1572,31 @@ svg {
   text-align: left;
 }
 
-.relation-item:first-of-type {
+.relation-empty {
+  padding: 16px;
+  color: var(--text-2);
+  background: #f8fafb;
+  border: 1px dashed var(--line-strong);
+  border-radius: 7px;
+}
+
+.relation-empty strong {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.relation-empty p {
+  margin: 4px 0 0;
+  font-size: 10px;
+}
+
+#trace-relations .relation-item:first-child {
   border-top: 0;
+}
+
+#trace-relations:empty {
+  display: none;
 }
 
 .relation-item > span:nth-child(2) {
@@ -1845,6 +1880,154 @@ body.layer-open {
 .radio-option small {
   color: var(--text-3);
   font-size: 9px;
+}
+
+.channel-check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.check-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 9px 11px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.check-card.is-selected {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.check-card input {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+
+.check-card span,
+.check-card strong,
+.check-card small {
+  display: block;
+  min-width: 0;
+}
+
+.check-card strong {
+  font-size: 10px;
+}
+
+.check-card small {
+  margin-top: 1px;
+  color: var(--text-3);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.policy-config-panel {
+  padding: 12px;
+  background: #fbfcfd;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.channel-policy-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.channel-policy-heading strong {
+  color: var(--text);
+  font-size: 10px;
+}
+
+.channel-policy-heading span {
+  color: var(--text-3);
+  font-size: 9px;
+}
+
+.channel-config-list {
+  display: grid;
+  gap: 8px;
+}
+
+.channel-config-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 0.7fr) repeat(3, minmax(110px, 1fr));
+  align-items: end;
+  gap: 9px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.channel-config-name strong,
+.channel-config-name small {
+  display: block;
+}
+
+.channel-config-name strong {
+  font-size: 10px;
+}
+
+.channel-config-name small {
+  color: var(--text-3);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.channel-config-row label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.channel-config-row label > span {
+  color: var(--text-3);
+  font-size: 8px;
+}
+
+.channel-config-row .form-control {
+  min-height: 31px;
+}
+
+.channel-detail-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.channel-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  background: #f8fafb;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.channel-detail-row strong {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+
+.channel-detail-row span {
+  color: var(--text-2);
+  font-size: 9px;
+  text-align: right;
 }
 
 .target-list {
@@ -2314,6 +2497,14 @@ body.layer-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .channel-config-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .channel-config-name {
+    grid-column: 1 / -1;
+  }
+
   .fact-grid > div,
   .fact-grid > div:nth-child(3n) {
     border-right: 1px solid var(--line);
@@ -2390,6 +2581,7 @@ body.layer-open {
   .feature-grid,
   .form-grid,
   .radio-group,
+  .channel-check-grid,
   .preview-split,
   .detail-summary-grid {
     grid-template-columns: 1fr;
@@ -2425,6 +2617,11 @@ body.layer-open {
   .data-table td {
     display: block;
     width: 100%;
+  }
+
+  .record-table,
+  #rule-table {
+    min-width: 0;
   }
 
   .data-table thead {
@@ -2549,6 +2746,10 @@ body.layer-open {
     grid-template-columns: 22px minmax(70px, 0.7fr) minmax(90px, 1fr);
   }
 
+  .channel-config-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .ratio-status {
     display: none;
   }
@@ -2563,6 +2764,14 @@ body.layer-open {
 @media (max-width: 480px) {
   .metric-grid {
     grid-template-columns: 1fr;
+  }
+
+  .channel-config-row {
+    grid-template-columns: 1fr;
+  }
+
+  .channel-config-name {
+    grid-column: auto;
   }
 
   .policy-band .text-button {
