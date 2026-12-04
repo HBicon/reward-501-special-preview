@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f766e" />
     <meta
       name="description"
-      content="渠道化专项奖励 P0 交互原型，演示固定金额、奖励对象、分配比例、按渠道发放策略和发放记录。"
+      content="渠道化专项奖励 P0 交互原型，演示弹窗选择渠道、分渠道规则配置、奖励对象、分配比例和发放记录。"
     />
     <title>专项奖励配置｜渠道化奖励规则</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
@@ -86,7 +86,7 @@
         </nav>
 
         <div class="admin-sider-footer">
-          <div class="admin-sider-status"><span>规则版本</span><strong>v1.3</strong></div>
+          <div class="admin-sider-status"><span>规则版本</span><strong>v1.4</strong></div>
           <div class="admin-sider-status"><span>运行状态</span><strong><i aria-hidden="true"></i>静态演示</strong></div>
         </div>
       </aside>
@@ -126,7 +126,7 @@
               <div>
                 <div class="eyebrow">REWARD OPERATIONS</div>
                 <h1 id="overview-title">专项奖励总览</h1>
-                <p>统一管理门店保底服务费与每月首单破冰激励，金额门槛和发放策略可按渠道配置。</p>
+                <p>统一管理门店保底服务费与每月首单破冰激励，通过弹窗选择渠道并分别配置门槛和固定金额。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="export-records">
@@ -164,7 +164,7 @@
               </div>
               <div class="policy-copy">
                 <strong id="policy-title">当前口径</strong>
-                <span>渠道可选择统一策略或独立配置 · 门槛与固定金额均可调整 · 店员 70% / 店长 30%</span>
+                <span>弹窗选择渠道 · 每个渠道独立执行一组规则 · 店员 70% / 店长 30%</span>
               </div>
               <div class="policy-badges">
                 <span>固定金额</span>
@@ -179,7 +179,7 @@
                 <div class="section-heading">
                   <div>
                     <h2 id="feature-title">渠道化专项奖励</h2>
-                    <p>每个渠道可独立配置门槛与固定金额；订单成交时锁定渠道策略、规则版本和人员快照。</p>
+                    <p>弹窗选择适用渠道；每个渠道单独配置门槛与固定金额，订单成交时锁定渠道规则、版本和人员快照。</p>
                   </div>
                   <span class="soft-tag">P0 范围</span>
                 </div>
@@ -212,7 +212,7 @@
                     <div class="reward-amount"><small>统一固定奖励</small>¥20</div>
                     <h3>每月首单破冰激励</h3>
                     <div class="split-pill"><span>店员 70%</span><i aria-hidden="true">+</i><span>店长 30%</span></div>
-                    <p>所选渠道共用可配置门槛和固定金额；每自然月该门店第 1 笔有效成交额外奖励。</p>
+                    <p>每个已选渠道分别配置门槛和固定金额；每自然月该门店第 1 笔有效成交额外奖励。</p>
                     <div class="reward-card-footer">
                       <span class="status-pill success"><i></i>已发布</span>
                       <button class="text-button" type="button" data-action="view-rule" data-rule="monthly">查看规则</button>
@@ -273,7 +273,7 @@
               <div>
                 <div class="eyebrow">RULE CONFIGURATION</div>
                 <h1 id="rules-title">奖励规则</h1>
-                <p>配置适用渠道、发放策略、固定金额、奖励对象和分配比例；发布后的规则只影响新成交订单。</p>
+                <p>弹窗选择适用渠道，并分别配置成交门槛、固定金额、奖励对象和分配比例；发布后的规则只影响新成交订单。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="open-plan">查看规则口径</button>
@@ -337,7 +337,7 @@
                     <tr>
                       <th>规则名称</th>
                       <th>奖励类型</th>
-                      <th>渠道策略</th>
+                      <th>适用渠道</th>
                       <th>规则参数</th>
                       <th>状态</th>
                       <th>生效时间</th>
@@ -349,7 +349,7 @@
                     <tr data-rule-row="guarantee" data-state="published" data-name="门店保底服务费 P0">
                       <td data-label="规则名称"><strong class="table-primary">门店保底服务费 P0</strong><small>更新于 12月 4日 17:06</small></td>
                       <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
-                      <td data-label="渠道策略"><span class="parameter-stack"><strong>按渠道独立配置</strong><small>到店 / 上门 / 邮寄</small></span></td>
+                      <td data-label="适用渠道"><span class="parameter-stack"><strong>3 个渠道</strong><small>到店 / 上门 / 邮寄</small></span></td>
                       <td data-label="规则参数"><span class="parameter-stack"><strong>固定 ¥15–¥30</strong><small>到店 ≥¥501 / 上门 ≥¥699 / 邮寄 ≥¥399 · 店员 70% / 店长 30%</small></span></td>
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
@@ -359,8 +359,8 @@
                     <tr data-rule-row="monthly" data-state="published" data-name="每月首单破冰激励 P0">
                       <td data-label="规则名称"><strong class="table-primary">每月首单破冰激励 P0</strong><small>更新于 12月 4日 17:02</small></td>
                       <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
-                      <td data-label="渠道策略"><span class="parameter-stack"><strong>统一策略</strong><small>到店 / 上门 / 邮寄共用</small></span></td>
-                      <td data-label="规则参数"><span class="parameter-stack"><strong>固定 ¥20.00</strong><small>门槛 ≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
+                      <td data-label="适用渠道"><span class="parameter-stack"><strong>3 个渠道</strong><small>到店 / 上门 / 邮寄</small></span></td>
+                      <td data-label="规则参数"><span class="parameter-stack"><strong>固定 ¥20.00</strong><small>每渠道门槛 ≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
                       <td data-label="版本"><span class="version-chip">v1.3</span></td>
@@ -541,8 +541,9 @@
         <div class="modal-icon" id="modal-icon" aria-hidden="true">!</div>
         <h2 id="modal-title">确认操作</h2>
         <p id="modal-description">请确认是否继续。</p>
+        <div class="modal-content" id="modal-content" hidden></div>
         <div class="modal-actions">
-          <button class="button" type="button" data-action="close-modal">取消</button>
+          <button class="button" id="modal-cancel" type="button" data-action="close-modal">取消</button>
           <button class="button button-primary" id="modal-confirm" type="button">确认</button>
         </div>
       </section>

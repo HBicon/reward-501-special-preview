@@ -34,11 +34,7 @@
       code: "STORE_GUARANTEE",
       status: "已发布",
       version: "v1.4",
-      threshold: "501",
-      floorThreshold: "20",
-      amount: "20",
       channels: ["store", "door", "mail"],
-      channelStrategy: "channel",
       channelConfigs: {
         store: { threshold: "501", floorThreshold: "20", amount: "20" },
         door: { threshold: "699", floorThreshold: "25", amount: "30" },
@@ -52,7 +48,7 @@
       end: "",
       description: "按渠道分别配置成交门槛和固定奖励；门店正常实得低于渠道触发阈值时发放。",
       condition: "订单成交金额达到所属渠道门槛，且门店正常实得低于该渠道触发阈值",
-      scope: "到店回收 / 上门回收 / 邮寄回收",
+      scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:06"
     },
@@ -64,11 +60,7 @@
       code: "MONTHLY_FIRST_ORDER",
       status: "已发布",
       version: "v1.3",
-      threshold: "501",
-      floorThreshold: "",
-      amount: "20",
       channels: ["store", "door", "mail"],
-      channelStrategy: "unified",
       channelConfigs: {
         store: { threshold: "501", floorThreshold: "", amount: "20" },
         door: { threshold: "501", floorThreshold: "", amount: "20" },
@@ -81,8 +73,8 @@
       start: "2026-10-18T17:00",
       end: "",
       description: "每自然月该门店第 1 笔达到所选渠道门槛的有效成交订单，额外发放固定奖励。",
-      condition: "订单成交金额达到所选渠道统一门槛，且为门店本自然月第 1 笔有效成交",
-      scope: "到店回收 / 上门回收 / 邮寄回收",
+      condition: "订单成交金额达到所属渠道配置门槛，且为门店本自然月第 1 笔有效成交",
+      scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:02"
     }
@@ -217,9 +209,7 @@
     modalConfirm: null,
     editor: {
       type: "guarantee",
-      channelStrategy: "channel",
       channels: { store: true, door: true, mail: true },
-      unified: { threshold: "501", amount: "20", floorThreshold: "20" },
       channelConfigs: {
         store: { threshold: "501", amount: "20", floorThreshold: "20" },
         door: { threshold: "699", amount: "30", floorThreshold: "25" },
@@ -242,6 +232,8 @@
   const modal = document.getElementById("app-modal");
   const modalTitle = document.getElementById("modal-title");
   const modalDescription = document.getElementById("modal-description");
+  const modalContent = document.getElementById("modal-content");
+  const modalCancel = document.getElementById("modal-cancel");
   const modalConfirm = document.getElementById("modal-confirm");
   const toastRegion = document.getElementById("toast-region");
 
@@ -330,10 +322,27 @@
     closeLayer(drawerLayer);
   }
 
-  function openModal({ title, description, confirmLabel = "确认", danger = false, onConfirm }) {
+  function openModal({
+    title,
+    description = "",
+    content = "",
+    confirmLabel = "确认",
+    cancelLabel = "取消",
+    danger = false,
+    wide = false,
+    onConfirm
+  }) {
     modalTitle.textContent = title;
     modalDescription.textContent = description;
+    modalDescription.hidden = !description;
+    modalContent.innerHTML = content;
+    modalContent.hidden = !content;
+    modal.classList.toggle("has-content", Boolean(content));
+    modal.classList.toggle("is-wide", wide);
+    modal.setAttribute("role", content ? "dialog" : "alertdialog");
+    modalCancel.textContent = cancelLabel;
     modalConfirm.textContent = confirmLabel;
+    modalConfirm.disabled = false;
     modalConfirm.classList.toggle("button-danger", danger);
     modalConfirm.classList.toggle("button-primary", !danger);
     document.getElementById("modal-icon").classList.toggle("is-danger", danger);
@@ -387,9 +396,6 @@
   }
 
   function ruleChannelSummary(rule) {
-    if (rule.channelStrategy === "unified") {
-      return `${channelNames(rule.channels)} · 统一门槛 ¥${Number(rule.threshold).toFixed(2)} · 固定 ¥${Number(rule.amount).toFixed(2)}`;
-    }
     return rule.channels
       .map((key) => {
         const config = rule.channelConfigs[key];
@@ -409,15 +415,84 @@
     }, {});
   }
 
+  function selectedChannelKeys() {
+    return CHANNELS.filter((channel) => state.editor.channels[channel.key]).map((channel) => channel.key);
+  }
+
+  function channelSelectionMarkup() {
+    const selected = selectedChannelKeys();
+    return `
+      <span class="channel-selection-summary" id="channel-selection-summary">
+        <span><strong>${selected.length}</strong> 个渠道已选择</span>
+        <span class="channel-selection-chips">
+          ${selected.map((key) => `<span>${channelLabel(key)}</span>`).join("")}
+        </span>
+      </span>`;
+  }
+
+  function openChannelPicker() {
+    readEditorState();
+    const selected = new Set(selectedChannelKeys());
+    openModal({
+      title: "选择适用渠道",
+      description: "可以选择一个或多个渠道。每个渠道单独配置并执行一组奖励规则。",
+      wide: true,
+      cancelLabel: "取消",
+      confirmLabel: "确认选择",
+      content: `
+        <div class="channel-picker-list">
+          ${CHANNELS.map(
+            (channel) => `
+              <label class="channel-picker-option ${selected.has(channel.key) ? "is-selected" : ""}" data-channel-picker-option="${channel.key}">
+                <input type="checkbox" data-channel-picker-check="${channel.key}" ${selected.has(channel.key) ? "checked" : ""} />
+                <span class="channel-picker-check" aria-hidden="true"></span>
+                <span class="channel-picker-copy">
+                  <strong>${channel.label}</strong>
+                  <small>${channel.key.toUpperCase()}</small>
+                  <em>${channel.key === "store" ? "门店现场成交订单" : channel.key === "door" ? "上门服务成交订单" : "邮寄回收成交订单"}</em>
+                </span>
+              </label>`
+          ).join("")}
+        </div>
+        <div class="channel-picker-count" id="channel-picker-count">已选择 ${selected.size} 个渠道</div>`,
+      onConfirm: () => {
+        const checked = Array.from(modalContent.querySelectorAll("[data-channel-picker-check]:checked")).map(
+          (checkbox) => checkbox.dataset.channelPickerCheck
+        );
+        if (!checked.length) {
+          showToast("请至少选择一个适用渠道");
+          return;
+        }
+        CHANNELS.forEach((channel) => {
+          state.editor.channels[channel.key] = checked.includes(channel.key);
+        });
+        closeModal();
+        syncRuleEditor();
+        showToast(`已选择 ${checked.length} 个渠道`);
+      }
+    });
+    syncChannelPicker();
+  }
+
+  function syncChannelPicker() {
+    const checked = Array.from(modalContent.querySelectorAll("[data-channel-picker-check]:checked"));
+    modalContent.querySelectorAll("[data-channel-picker-option]").forEach((option) => {
+      const input = option.querySelector("[data-channel-picker-check]");
+      option.classList.toggle("is-selected", Boolean(input?.checked));
+    });
+    setText(document.getElementById("channel-picker-count"), `已选择 ${checked.length} 个渠道`);
+    modalConfirm.disabled = checked.length === 0;
+  }
+
   function buildRuleForm(rule = null, isCopy = false) {
     const type = rule ? rule.key || rule.type : "guarantee";
     const defaults = defaultChannelConfigs(type);
     const channelConfigs = CHANNELS.reduce((result, channel) => {
       const source = rule?.channelConfigs?.[channel.key] || {};
       result[channel.key] = {
-        threshold: source.threshold || rule?.threshold || defaults[channel.key].threshold,
-        amount: source.amount || rule?.amount || defaults[channel.key].amount,
-        floorThreshold: source.floorThreshold || rule?.floorThreshold || defaults[channel.key].floorThreshold
+        threshold: source.threshold || defaults[channel.key].threshold,
+        amount: source.amount || defaults[channel.key].amount,
+        floorThreshold: source.floorThreshold || defaults[channel.key].floorThreshold
       };
       return result;
     }, {});
@@ -433,16 +508,10 @@
 
     state.editor = {
       type,
-      channelStrategy: rule?.channelStrategy || "channel",
       channels: CHANNELS.reduce((result, channel) => {
         result[channel.key] = selectedChannels.includes(channel.key);
         return result;
       }, {}),
-      unified: {
-        threshold: rule?.threshold || "501",
-        amount: rule?.amount || "20",
-        floorThreshold: rule?.floorThreshold || (type === "guarantee" ? "20" : "")
-      },
       channelConfigs,
       targets: {
         staff: {
@@ -496,67 +565,25 @@
           </section>
 
           <section class="form-section">
-            <div class="form-section-title"><h3>渠道与发放策略</h3><span>渠道、门槛和固定金额均在发布时锁定版本</span></div>
+            <div class="form-section-title"><h3>渠道配置</h3><span>渠道、门槛和固定金额均在发布时锁定版本</span></div>
             <div class="form-grid">
               <div class="form-field full">
                 <span>适用渠道<em>*</em></span>
-                <div class="channel-check-grid">
-                  ${CHANNELS.map(
-                    (channel) => `
-                      <label class="check-card ${state.editor.channels[channel.key] ? "is-selected" : ""}" data-channel-option="${channel.key}">
-                        <input type="checkbox" data-channel-check="${channel.key}" ${state.editor.channels[channel.key] ? "checked" : ""} />
-                        <span><strong>${channel.label}</strong><small>${channel.key.toUpperCase()}</small></span>
-                      </label>`
-                  ).join("")}
-                </div>
-                <small>P0 支持同时选择多个渠道；同一订单按成交时的唯一渠道匹配策略。</small>
-              </div>
-              <div class="form-field full">
-                <span>发放策略<em>*</em></span>
-                <div class="radio-group">
-                  ${[
-                    ["unified", "统一策略", "所选渠道共用同一门槛和固定金额"],
-                    ["channel", "按渠道独立配置", "每个渠道分别设置门槛和固定金额"]
-                  ]
-                    .map(
-                      ([value, label, hint]) => `
-                        <label class="radio-option ${state.editor.channelStrategy === value ? "is-selected" : ""}" data-strategy-option="${value}">
-                          <input type="radio" name="channel-strategy" value="${value}" ${state.editor.channelStrategy === value ? "checked" : ""} />
-                          <strong>${label}</strong>
-                          <small>${hint}</small>
-                        </label>`
-                    )
-                    .join("")}
-                </div>
-              </div>
-              <div class="form-field full policy-config-panel" id="editor-unified-fields">
-                <div class="channel-policy-heading"><strong>统一策略参数</strong><span>对全部已选渠道生效</span></div>
-                <div class="form-grid">
-                  <label class="form-field">
-                    <span>成交金额门槛<em>*</em></span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" id="editor-threshold" type="number" min="0.01" step="0.01" value="${escapeHtml(state.editor.unified.threshold)}" data-editor-field /></div>
-                    <small>达到该金额后才进入奖励判断</small>
-                  </label>
-                  <label class="form-field">
-                    <span>固定奖励总额<em>*</em></span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" id="editor-amount" type="number" min="0.01" step="0.01" value="${escapeHtml(state.editor.unified.amount)}" data-editor-field /></div>
-                    <small>命中后按奖励对象比例分配</small>
-                  </label>
-                  <label class="form-field" id="editor-floor-field">
-                    <span>保底触发阈值<em>*</em></span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" id="editor-floor-threshold" type="number" min="0.01" step="0.01" value="${escapeHtml(state.editor.unified.floorThreshold)}" data-editor-field /></div>
-                    <small>门店正常实得低于该值时触发</small>
-                  </label>
-                </div>
+                <button class="channel-select-trigger" id="channel-selection-trigger" type="button" data-action="open-channel-picker" aria-haspopup="dialog">
+                  <span class="channel-select-title"><strong>选择渠道</strong><small>点击打开渠道选择弹窗</small></span>
+                  ${channelSelectionMarkup()}
+                  <span class="channel-select-action">选择渠道 <b aria-hidden="true">→</b></span>
+                </button>
+                <small>支持多选；未选中的渠道不会生成规则配置，也不会参与订单判断。</small>
               </div>
               <div class="form-field full policy-config-panel" id="editor-channel-fields">
-                <div class="channel-policy-heading"><strong>按渠道配置</strong><span>仅展示已选渠道，取消选择后配置保留在草稿中</span></div>
+                <div class="channel-policy-heading"><strong>渠道规则配置</strong><span>每个已选渠道单独执行一组规则</span></div>
                 <div class="channel-config-list">
                   ${CHANNELS.map((channel) => {
                     const config = state.editor.channelConfigs[channel.key];
                     return `
                       <div class="channel-config-row" data-channel-config="${channel.key}">
-                        <div class="channel-config-name"><strong>${channel.label}</strong><small>${channel.key.toUpperCase()}</small></div>
+                        <div class="channel-config-name"><strong>${channel.label}</strong><small>${channel.key.toUpperCase()} · 独立规则</small></div>
                         <label><span>成交门槛</span><div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(config.threshold)}" aria-label="${channel.label}成交门槛" data-channel-field="${channel.key}" data-field-name="threshold" /></div></label>
                         <label><span>固定金额</span><div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(config.amount)}" aria-label="${channel.label}固定金额" data-channel-field="${channel.key}" data-field-name="amount" /></div></label>
                         <label class="channel-floor-field"><span>保底触发值</span><div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(config.floorThreshold)}" aria-label="${channel.label}保底触发值" data-channel-field="${channel.key}" data-field-name="floorThreshold" /></div></label>
@@ -617,9 +644,6 @@
 
   function readEditorState() {
     const name = document.getElementById("editor-name");
-    const threshold = document.getElementById("editor-threshold");
-    const floorThreshold = document.getElementById("editor-floor-threshold");
-    const amount = document.getElementById("editor-amount");
     const start = document.getElementById("editor-start");
     const end = document.getElementById("editor-end");
     const description = document.getElementById("editor-description");
@@ -628,13 +652,6 @@
     state.editor.start = start?.value ?? "";
     state.editor.end = end?.value ?? "";
     state.editor.description = description?.value ?? "";
-    state.editor.unified.threshold = threshold?.value ?? "501";
-    state.editor.unified.floorThreshold = floorThreshold?.value ?? "";
-    state.editor.unified.amount = amount?.value ?? "20";
-
-    document.querySelectorAll("[data-channel-check]").forEach((checkbox) => {
-      state.editor.channels[checkbox.dataset.channelCheck] = checkbox.checked;
-    });
     document.querySelectorAll("[data-channel-field]").forEach((input) => {
       const channel = input.dataset.channelField;
       const field = input.dataset.fieldName;
@@ -659,22 +676,8 @@
       const input = option.querySelector("input");
       if (input) input.checked = selected;
     });
-    document.querySelectorAll("[data-strategy-option]").forEach((option) => {
-      const selected = option.dataset.strategyOption === state.editor.channelStrategy;
-      option.classList.toggle("is-selected", selected);
-      const input = option.querySelector("input");
-      if (input) input.checked = selected;
-    });
-    document.querySelectorAll("[data-channel-option]").forEach((option) => {
-      option.classList.toggle("is-selected", Boolean(state.editor.channels[option.dataset.channelOption]));
-    });
-
-    const unifiedFields = document.getElementById("editor-unified-fields");
-    const channelFields = document.getElementById("editor-channel-fields");
-    const floorField = document.getElementById("editor-floor-field");
-    if (floorField) floorField.hidden = type !== "guarantee";
-    if (unifiedFields) unifiedFields.hidden = state.editor.channelStrategy !== "unified";
-    if (channelFields) channelFields.hidden = state.editor.channelStrategy !== "channel";
+    const selectionSummary = document.querySelector("#channel-selection-trigger .channel-selection-summary");
+    if (selectionSummary) selectionSummary.outerHTML = channelSelectionMarkup();
     document.querySelectorAll("[data-channel-config]").forEach((row) => {
       const selected = Boolean(state.editor.channels[row.dataset.channelConfig]);
       row.hidden = !selected;
@@ -701,22 +704,14 @@
 
     const selectedChannels = CHANNELS.filter((channel) => state.editor.channels[channel.key]);
     const previewChannel = selectedChannels[0];
-    const amount = Number(
-      state.editor.channelStrategy === "unified"
-        ? state.editor.unified.amount
-        : state.editor.channelConfigs[previewChannel?.key]?.amount || 0
-    );
+    const amount = Number(state.editor.channelConfigs[previewChannel?.key]?.amount || 0);
     const previewLabel = document.getElementById("preview-label");
     const totalElement = document.getElementById("preview-total");
     const split = document.getElementById("preview-split");
     const ratioError = document.getElementById("ratio-error");
 
     if (previewLabel) {
-      previewLabel.textContent = state.editor.channelStrategy === "unified"
-        ? "统一策略奖励计算预览"
-        : previewChannel
-          ? `${previewChannel.label}奖励计算预览`
-          : "渠道奖励计算预览";
+      previewLabel.textContent = previewChannel ? `${previewChannel.label}规则计算预览` : "渠道规则计算预览";
     }
     if (totalElement) totalElement.textContent = `¥${amount.toFixed(2)}`;
     if (split) {
@@ -755,7 +750,7 @@
 
   function validateEditor() {
     const name = document.getElementById("editor-name")?.value.trim();
-    const selectedChannels = CHANNELS.filter((channel) => document.querySelector(`[data-channel-check="${channel.key}"]`)?.checked);
+    const selectedChannels = CHANNELS.filter((channel) => state.editor.channels[channel.key]);
     const ratioTotal = ["staff", "manager"].reduce((total, key) => {
       const checked = document.querySelector(`[data-target-check="${key}"]`)?.checked;
       if (!checked) return total;
@@ -765,22 +760,13 @@
 
     if (!name) return "请输入规则名称。";
     if (!selectedChannels.length) return "请至少选择一个适用渠道。";
-    if (state.editor.channelStrategy === "unified") {
-      const amount = Number(document.getElementById("editor-amount")?.value);
-      const threshold = Number(document.getElementById("editor-threshold")?.value);
-      const floor = Number(document.getElementById("editor-floor-threshold")?.value);
-      if (!Number.isFinite(threshold) || threshold <= 0) return "统一策略的成交金额门槛必须大于 0。";
-      if (!Number.isFinite(amount) || amount <= 0) return "统一策略的固定奖励总额必须大于 0。";
-      if (state.editor.type === "guarantee" && (!Number.isFinite(floor) || floor <= 0)) return "统一策略的保底触发阈值必须大于 0。";
-    } else {
-      for (const channel of selectedChannels) {
-        const threshold = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="threshold"]`)?.value);
-        const amount = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="amount"]`)?.value);
-        const floor = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="floorThreshold"]`)?.value);
-        if (!Number.isFinite(threshold) || threshold <= 0) return `${channel.label}的成交金额门槛必须大于 0。`;
-        if (!Number.isFinite(amount) || amount <= 0) return `${channel.label}的固定奖励金额必须大于 0。`;
-        if (state.editor.type === "guarantee" && (!Number.isFinite(floor) || floor <= 0)) return `${channel.label}的保底触发阈值必须大于 0。`;
-      }
+    for (const channel of selectedChannels) {
+      const threshold = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="threshold"]`)?.value);
+      const amount = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="amount"]`)?.value);
+      const floor = Number(document.querySelector(`[data-channel-field="${channel.key}"][data-field-name="floorThreshold"]`)?.value);
+      if (!Number.isFinite(threshold) || threshold <= 0) return `${channel.label}的成交金额门槛必须大于 0。`;
+      if (!Number.isFinite(amount) || amount <= 0) return `${channel.label}的固定奖励金额必须大于 0。`;
+      if (state.editor.type === "guarantee" && (!Number.isFinite(floor) || floor <= 0)) return `${channel.label}的保底触发阈值必须大于 0。`;
     }
     if (!selectedTargets.length) return "请至少选择一个奖励对象。";
     if (Math.abs(ratioTotal - 100) > 0.001) return "奖励比例合计必须为 100%。";
@@ -790,7 +776,6 @@
   function openRuleDetail(key) {
     const rule = RULE_DATA[key];
     if (!rule) return;
-    const strategyLabel = rule.channelStrategy === "unified" ? "统一策略" : "按渠道独立配置";
     const channelConfigRows = rule.channels
       .map((channelKey) => {
         const config = rule.channelConfigs[channelKey];
@@ -806,31 +791,33 @@
       body: `
         <div class="detail-summary-grid">
           <div><span>规则状态</span><strong><span class="status-pill success"><i></i>${rule.status}</span></strong><small>${rule.publishedAt} 发布</small></div>
-          <div><span>奖励金额</span><strong>${rule.channelStrategy === "unified" ? `¥${Number(rule.amount).toFixed(2)}` : `${rule.channels.length} 档`}</strong><small>${rule.channelStrategy === "unified" ? "所选渠道共用同一金额" : "各渠道独立配置"}</small></div>
+          <div><span>渠道规则</span><strong>${rule.channels.length} 组</strong><small>每个渠道独立执行一组规则</small></div>
           <div><span>奖励类型</span><strong>${rule.label}</strong><small>${rule.code}</small></div>
           <div><span>当前版本</span><strong>${rule.version}</strong><small>发布人：${rule.publisher}</small></div>
         </div>
         <div class="detail-block">
-          <h3>渠道与发放策略</h3>
+          <h3>渠道规则</h3>
           <div class="detail-row"><span>适用渠道</span><strong>${channelNames(rule.channels)}</strong></div>
-          <div class="detail-row"><span>发放策略</span><strong>${strategyLabel}</strong></div>
           <div class="channel-detail-list">${channelConfigRows}</div>
-          ${rule.channelStrategy === "unified" && rule.key === "monthly" ? `<div class="detail-row"><span>统计范围</span><strong>门店自然月首笔有效成交</strong></div>` : ""}
+          ${rule.key === "monthly" ? `<div class="detail-row"><span>统计范围</span><strong>门店自然月首笔有效成交</strong></div>` : ""}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
         </div>
         <div class="detail-block">
           <h3>奖励对象与分配</h3>
-          ${rule.targets.map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%${rule.channelStrategy === "unified" ? ` · ¥${(Number(rule.amount) * target.ratio / 100).toFixed(2)}` : ""}</strong></div>`).join("")}
+          ${rule.targets.map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%</strong></div>`).join("")}
           <div class="detail-row"><span>合计</span><strong>100%</strong></div>
-          ${rule.channelStrategy === "channel" ? `<div class="notice-box"><span>i</span><div>奖励比例跨渠道共用，实际金额按订单命中渠道的固定奖励总额计算。</div></div>` : ""}
+          <div class="notice-box"><span>i</span><div>奖励比例跨渠道共用，实际金额按订单所属渠道的固定奖励金额计算。</div></div>
         </div>
         <div class="detail-block">
           <h3>规则快照</h3>
           <div class="code-snapshot">rule_id: ${rule.code}-${rule.version}
 channels: ${rule.channels.join(",")}
-channel_strategy: ${rule.channelStrategy}
-channel_policy: ${rule.channelStrategy === "unified" ? `threshold=${Number(rule.threshold).toFixed(2)},amount=${Number(rule.amount).toFixed(2)}` : rule.channels.map((channelKey) => `${channelKey}:threshold=${Number(rule.channelConfigs[channelKey].threshold).toFixed(2)},amount=${Number(rule.channelConfigs[channelKey].amount).toFixed(2)}`).join(";")}
+channel_rules: ${rule.channels.map((channelKey) => {
+  const config = rule.channelConfigs[channelKey];
+  const floor = config.floorThreshold ? `,floor_threshold=${Number(config.floorThreshold).toFixed(2)}` : "";
+  return `${channelKey}:threshold=${Number(config.threshold).toFixed(2)},amount=${Number(config.amount).toFixed(2)}${floor}`;
+}).join(";")}
 targets: ${rule.targets.map((target) => `${target.key}:${target.ratio}%`).join(", ")}
 snapshot_on: order_created</div>
         </div>
@@ -889,13 +876,13 @@ snapshot_on: order_created</div>
         <div class="plan-sections">
           <section class="plan-section">
             <h3>本期业务闭环</h3>
-            <p>运营选择渠道并配置发放策略 → 发布版本 → 订单成交 → 按渠道门槛判断命中 → 计算店员和店长奖励 → 幂等发放 → 在发放记录中查询结果。</p>
+            <p>运营弹窗选择渠道并分别配置规则 → 发布版本 → 订单成交 → 按所属渠道判断命中 → 计算店员和店长奖励 → 幂等发放 → 在发放记录中查询结果。</p>
           </section>
           <section class="plan-section">
             <h3>当前演示口径</h3>
             <ul>
               <li>成交金额门槛、固定奖励金额均可配置，不再写死 ¥501 或 ¥20。</li>
-              <li>支持统一策略和按渠道独立配置；渠道为到店回收、上门回收、邮寄回收。</li>
+              <li>适用渠道通过弹窗多选；每个渠道分别执行一组门槛、固定金额和保底触发值。</li>
               <li>奖励对象与比例跨渠道共用，演示比例为店员 70%、店长 30%。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
               <li>发放记录展示渠道、回收价、门槛、对象和发放结果。</li>
@@ -1004,6 +991,9 @@ snapshot_on: order_created</div>
       case "edit-rule":
         buildRuleForm(RULE_DATA[trigger.dataset.rule], true);
         break;
+      case "open-channel-picker":
+        openChannelPicker();
+        break;
       case "view-record":
         openRecordDetail(trigger.dataset.record);
         break;
@@ -1108,6 +1098,10 @@ snapshot_on: order_created</div>
     if (typeof callback === "function") callback();
   });
 
+  modalContent.addEventListener("change", (event) => {
+    if (event.target.matches("[data-channel-picker-check]")) syncChannelPicker();
+  });
+
   drawerBody.addEventListener("input", (event) => {
     if (!drawerBody.contains(event.target)) return;
     if (event.target.matches("[data-editor-field], [data-target-ratio], [data-channel-field]")) {
@@ -1120,20 +1114,6 @@ snapshot_on: order_created</div>
     if (event.target.matches('input[name="reward-type"]')) {
       readEditorState();
       state.editor.type = event.target.value;
-      syncRuleEditor();
-      return;
-    }
-    if (event.target.matches('input[name="channel-strategy"]')) {
-      readEditorState();
-      state.editor.channelStrategy = event.target.value;
-      syncRuleEditor();
-      return;
-    }
-    if (event.target.matches("[data-channel-check]")) {
-      readEditorState();
-      state.editor.channels[event.target.dataset.channelCheck] = event.target.checked;
-      const row = document.querySelector(`[data-channel-config="${event.target.dataset.channelCheck}"]`);
-      if (row) row.hidden = !event.target.checked;
       syncRuleEditor();
       return;
     }
