@@ -21,11 +21,6 @@
     { key: "store-child", label: "到店回收 / 合作门店（演示）", parent: "store" }
   ];
 
-  const GUARANTEE_PREVIEW_ALLOCATION = [
-    { key: "staff", label: "店员", amount: 8 },
-    { key: "manager", label: "店长", amount: 6 }
-  ];
-
   const RULE_DATA = {
     guarantee: {
       key: "guarantee",
@@ -709,9 +704,9 @@
                 </div>
                 <div class="ratio-error" id="ratio-error" hidden></div>
                 </div>
-                <div class="config-subsection preview-subsection">
+                <div class="config-subsection preview-subsection" id="reward-calculation-preview" ${state.editor.type === "guarantee" ? "hidden" : ""}>
                 <div class="preview-card" aria-live="polite">
-                  <div class="preview-card-top"><span id="preview-label">奖励计算预览</span><strong id="preview-total">¥20.00</strong></div>
+                  <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><strong id="preview-total">¥20.00</strong></div>
                   <div class="preview-split" id="preview-split"></div>
                 </div>
               </div>
@@ -841,6 +836,8 @@
     if (targetConfig) targetConfig.hidden = type !== "monthly";
     const allocationSource = document.getElementById("guarantee-allocation-source");
     if (allocationSource) allocationSource.hidden = type !== "guarantee";
+    const previewSection = document.getElementById("reward-calculation-preview");
+    if (previewSection) previewSection.hidden = type !== "monthly";
     document.querySelectorAll('[data-global-config-field="guaranteedAmount"]').forEach((input) => {
       input.value = state.editor.globalConfig.guaranteedAmount;
     });
@@ -854,36 +851,22 @@
     if (selectionSummary) selectionSummary.outerHTML = channelSelectionMarkup();
     let ratioTotal = 0;
     const targets = [];
-    if (type === "guarantee") {
-      const actualTotal = GUARANTEE_PREVIEW_ALLOCATION.reduce((sum, target) => sum + target.amount, 0);
-      GUARANTEE_PREVIEW_ALLOCATION.forEach((target) => {
-        const ratio = actualTotal > 0 ? (target.amount / actualTotal) * 100 : 0;
+    ["staff", "manager"].forEach((key) => {
+      const input = document.querySelector(`[data-target-ratio="${key}"]`);
+      const checkbox = document.querySelector(`[data-target-check="${key}"]`);
+      const status = document.querySelector(`[data-ratio-status="${key}"]`);
+      if (!input || !checkbox) return;
+      input.disabled = !checkbox.checked;
+      if (status) status.textContent = checkbox.checked ? "✓" : "—";
+      if (checkbox.checked) {
+        const ratio = Number(input.value || 0);
         ratioTotal += ratio;
-        targets.push({ ...target, ratio });
-      });
-    } else {
-      ["staff", "manager"].forEach((key) => {
-        const input = document.querySelector(`[data-target-ratio="${key}"]`);
-        const checkbox = document.querySelector(`[data-target-check="${key}"]`);
-        const status = document.querySelector(`[data-ratio-status="${key}"]`);
-        if (!input || !checkbox) return;
-        input.disabled = !checkbox.checked;
-        if (status) status.textContent = checkbox.checked ? "✓" : "—";
-        if (checkbox.checked) {
-          const ratio = Number(input.value || 0);
-          ratioTotal += ratio;
-          targets.push({ key, label: key === "staff" ? "店员" : "店长", ratio });
-        }
-      });
-    }
+        targets.push({ key, label: key === "staff" ? "店员" : "店长", ratio });
+      }
+    });
 
     const capAmount = Number(state.editor.globalConfig.guaranteedAmount || 0);
-    const existingTotal = type === "guarantee"
-      ? GUARANTEE_PREVIEW_ALLOCATION.reduce((sum, target) => sum + target.amount, 0)
-      : 0;
-    const amount = type === "guarantee"
-      ? Math.max(0, capAmount - existingTotal)
-      : capAmount;
+    const amount = capAmount;
     const previewLabel = document.getElementById("preview-label");
     const totalElement = document.getElementById("preview-total");
     const split = document.getElementById("preview-split");
@@ -891,7 +874,7 @@
     const ratioTotalElement = document.getElementById("ratio-total");
 
     if (previewLabel) {
-      previewLabel.textContent = type === "guarantee" ? "补齐计算预览" : "首单奖励计算预览";
+      previewLabel.textContent = "首单奖励计算预览";
     }
     if (totalElement) totalElement.textContent = `¥${amount.toFixed(2)}`;
     if (ratioTotalElement && type === "monthly") {
@@ -914,13 +897,7 @@
         });
         if (calculated.length && cents !== 0) calculated[0].cents += cents;
       }
-      const baseRows = type === "guarantee"
-        ? `<div><span>回收价段</span><strong>¥${Number(state.editor.globalConfig.recoveryPriceMin || 0).toFixed(2)}–¥${Number(state.editor.globalConfig.recoveryPriceMax || 0).toFixed(2)}</strong></div>
-           <div><span>补齐封顶金额</span><strong>¥${capAmount.toFixed(2)}</strong></div>
-           <div><span>自主控价奖励合计</span><strong>¥${existingTotal.toFixed(2)}</strong></div>
-           <div><span>应补发金额</span><strong>¥${amount.toFixed(2)}</strong></div>`
-        : "";
-      split.innerHTML = baseRows + calculated
+      split.innerHTML = calculated
         .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
         .join("");
     }
@@ -1135,7 +1112,7 @@ snapshot_on: order_created</div>
           </section>
         </div>`,
       footer: `
-        <a class="button" href="./document.html?v=2.2" target="_blank" rel="noopener">打开产品文档</a>
+        <a class="button" href="./document.html?v=2.3" target="_blank" rel="noopener">打开产品文档</a>
         <button class="button button-primary" type="button" data-action="close-drawer">了解</button>`
     });
   }
