@@ -2,11 +2,6 @@
   "use strict";
 
   const PAGE_META = {
-    overview: {
-      title: "奖励总览",
-      header: "奖励总览",
-      breadcrumb: ["专项奖励", "工作台", "奖励总览"]
-    },
     rules: {
       title: "奖励规则",
       header: "奖励规则",
@@ -20,9 +15,9 @@
   };
 
   const CHANNELS = [
-    { key: "store", label: "到店回收" },
-    { key: "door", label: "上门回收" },
-    { key: "mail", label: "邮寄回收" }
+    { key: "store", label: "到店回收", parent: null },
+    { key: "door", label: "上门回收", parent: null },
+    { key: "mail", label: "邮寄回收", parent: null }
   ];
 
   const RULE_DATA = {
@@ -70,8 +65,8 @@
       ],
       start: "2026-10-18T17:00",
       end: "",
-      description: "已选渠道共用回收价与保底发放金额；每自然月门店第 1 笔达到配置回收价的有效成交额外发放。",
-      condition: "回收价（控价前金额）达到全局配置值，且为门店本自然月第 1 笔有效成交",
+      description: "已选渠道共用回收价与保底发放金额；每自然月按成交店员统计第 1 笔达到配置回收价的有效成交。",
+      condition: "回收价（控价前金额）达到全局配置值，且为该成交店员本自然月第 1 笔有效成交",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:02"
@@ -123,9 +118,33 @@
       statusLabel: "已发放",
       time: "2026-12-04 13:48:12",
       version: "v1.4",
-      reason: "云栖店 2026年12月第 1 笔回收价（控价前金额）达到 ¥501.00 的有效成交",
+      reason: "周言 2026年12月第 1 笔回收价（控价前金额）达到 ¥501.00 的有效成交",
       account: "店员、店长账户均已接收",
-      idempotency: "门店ID + 202612 + MONTHLY_FIRST_ORDER"
+      idempotency: "店员ID + 202612 + MONTHLY_FIRST_ORDER"
+    },
+    "R-20261204-002-G": {
+      id: "R-20261204-002-G",
+      order: "SC-20261204-0881",
+      rewardNo: "RW-1204-00881-G",
+      type: "guarantee",
+      typeLabel: "门店保底服务费",
+      channel: "door",
+      channelLabel: "上门回收",
+      store: "云栖店",
+      staff: "周言",
+      manager: "刘畅",
+      recoveryPrice: "3820.00",
+      configuredRecoveryPrice: "501.00",
+      amount: "20.00",
+      staffAmount: "14.00",
+      managerAmount: "6.00",
+      status: "success",
+      statusLabel: "已发放",
+      time: "2026-12-04 13:48:12",
+      version: "v1.5",
+      reason: "回收价（控价前金额）¥3,820.00 达到全局配置 ¥501.00；与同一订单的月度首单激励分别发放",
+      account: "店员、店长账户均已接收",
+      idempotency: "订单ID + STORE_GUARANTEE + v1.5"
     },
     "R-20261204-003": {
       id: "R-20261204-003",
@@ -171,9 +190,9 @@
       statusLabel: "已发放",
       time: "2026-12-04 10:16:31",
       version: "v1.4",
-      reason: "西岸店 2026年12月第 1 笔回收价（控价前金额）达到 ¥501.00 的有效成交",
+      reason: "唐可 2026年12月第 1 笔回收价（控价前金额）达到 ¥501.00 的有效成交",
       account: "店员、店长账户均已接收",
-      idempotency: "门店ID + 202612 + MONTHLY_FIRST_ORDER"
+      idempotency: "店员ID + 202612 + MONTHLY_FIRST_ORDER"
     },
     "R-20261204-005": {
       id: "R-20261204-005",
@@ -202,7 +221,7 @@
   };
 
   const state = {
-    currentPage: "overview",
+    currentPage: "rules",
     lastFocus: null,
     modalConfirm: null,
     editor: {
@@ -249,7 +268,7 @@
 
   function navigate(page, options = {}) {
     const { updateHash = true, focus = true } = options;
-    if (!PAGE_META[page]) page = "overview";
+    if (!PAGE_META[page]) page = "rules";
     state.currentPage = page;
 
     document.querySelectorAll(".page-view").forEach((view) => {
@@ -392,6 +411,33 @@
     return keys.map(channelLabel).join(" / ");
   }
 
+  function channelAncestors(key) {
+    const ancestors = [];
+    let current = CHANNELS.find((channel) => channel.key === key);
+    while (current?.parent) {
+      ancestors.push(current.parent);
+      current = CHANNELS.find((channel) => channel.key === current.parent);
+    }
+    return ancestors;
+  }
+
+  function channelsShareHierarchy(left, right) {
+    return left === right || channelAncestors(left).includes(right) || channelAncestors(right).includes(left);
+  }
+
+  function findChannelConflict(type, selectedChannels) {
+    const editingKey = state.editor.mode === "edit" ? state.editor.ruleKey : null;
+    return Object.values(RULE_DATA).find(
+      (rule) =>
+        rule.key === type &&
+        rule.key !== editingKey &&
+        rule.status === "已发布" &&
+        rule.channels.some((usedChannel) =>
+          selectedChannels.some((selectedChannel) => channelsShareHierarchy(usedChannel, selectedChannel))
+        )
+    );
+  }
+
   function ruleChannelSummary(rule) {
     return `回收价（控价前金额）≥ ¥${Number(rule.globalConfig.recoveryPrice).toFixed(2)} / 保底发放 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`;
   }
@@ -423,7 +469,7 @@
     const selected = new Set(selectedChannelKeys());
     openModal({
       title: "选择适用渠道",
-      description: "可以选择一个或多个渠道。已选渠道共用同一组全局规则。",
+      description: "可以选择一个或多个渠道。已选渠道共用同一组全局规则；同类型规则保存时校验渠道占用，并支持父渠道、子渠道继承。",
       wide: true,
       cancelLabel: "取消",
       confirmLabel: "确认选择",
@@ -442,6 +488,7 @@
               </label>`
           ).join("")}
         </div>
+        <div class="notice-box"><span>i</span><div>父渠道被生效配置占用时，其子渠道不能再次被同类型规则占用；选择子渠道时，系统会同时校验其父渠道和祖先渠道。</div></div>
         <div class="channel-picker-count" id="channel-picker-count">已选择 ${selected.size} 个渠道</div>`,
       onConfirm: () => {
         const checked = Array.from(modalContent.querySelectorAll("[data-channel-picker-check]:checked")).map(
@@ -532,7 +579,7 @@
                 <div class="radio-group" id="editor-type-group">
                   ${[
                     ["guarantee", "门店保底服务费", "回收价达到全局配置时触发"],
-                    ["monthly", "每月首单破冰激励", "门店当月第 1 笔成交触发"]
+                    ["monthly", "每月首单破冰激励", "按成交店员统计当月第 1 笔有效成交"]
                   ]
                     .map(
                       ([value, label, hint]) => `
@@ -562,7 +609,7 @@
                   ${channelSelectionMarkup()}
                   <span class="channel-select-action">选择渠道 <b aria-hidden="true">→</b></span>
                 </button>
-                <small>支持多选；已选渠道共用下方全局配置，未选中的渠道不参与订单判断。</small>
+                <small>支持多选；同类型规则保存时校验渠道占用。父渠道被占用后子渠道不可重复占用，选择子渠道时同步校验祖先渠道。</small>
               </div>
               <div class="form-field full policy-config-panel" id="editor-global-fields">
                 <div class="channel-policy-heading"><strong>全局规则配置</strong><span>所有已选渠道共用</span></div>
@@ -794,6 +841,13 @@
     const guaranteedAmount = Number(document.querySelector('[data-global-config-field="guaranteedAmount"]')?.value);
     if (!Number.isFinite(recoveryPrice) || recoveryPrice <= 0) return "回收价（控价前金额）必须大于 0。";
     if (!Number.isFinite(guaranteedAmount) || guaranteedAmount <= 0) return "奖励保底发放金额必须大于 0。";
+    const channelConflict = findChannelConflict(
+      state.editor.type,
+      selectedChannels.map((channel) => channel.key)
+    );
+    if (channelConflict) {
+      return `渠道已被同类型生效配置“${channelConflict.name}”占用；父渠道与其子渠道不可被重复占用。`;
+    }
     if (!selectedTargets.length) return "请至少选择一个奖励对象。";
     if (Math.abs(ratioTotal - 100) > 0.001) return "奖励比例合计必须为 100%。";
     return "";
@@ -818,7 +872,7 @@
           <div class="detail-row"><span>适用渠道</span><strong>${channelNames(rule.channels)}</strong></div>
           <div class="detail-row"><span>回收价（控价前金额）</span><strong>≥ ¥${Number(config.recoveryPrice).toFixed(2)}</strong></div>
           <div class="detail-row"><span>奖励保底发放金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
-          ${rule.key === "monthly" ? `<div class="detail-row"><span>统计范围</span><strong>门店自然月首笔有效成交</strong></div>` : ""}
+          ${rule.key === "monthly" ? `<div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔有效成交</strong></div>` : ""}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
         </div>
@@ -827,6 +881,7 @@
           ${rule.targets.map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%</strong></div>`).join("")}
           <div class="detail-row"><span>合计</span><strong>100%</strong></div>
           <div class="notice-box"><span>i</span><div>奖励对象和比例在所有已选渠道间共用，金额按全局奖励保底发放金额拆分。</div></div>
+          <div class="notice-box"><span>i</span><div>同类型规则保存时校验渠道占用；父渠道被占用后，其子渠道不能再被其他生效配置占用。</div></div>
         </div>
         <div class="detail-block">
           <h3>规则快照</h3>
@@ -876,6 +931,7 @@ snapshot_on: order_created</div>
           <h3>发放信息</h3>
           <div class="detail-row"><span>接收账户</span><strong>${record.account}</strong></div>
           <div class="detail-row"><span>发放结果</span><strong>全部对象均已发放</strong></div>
+          <div class="detail-row"><span>退款处理</span><strong>订单退款后奖励作废；已到账未提现收回，已提现部分按原金额等额退回或扣回</strong></div>
           <div class="detail-row"><span>最近更新时间</span><strong>${record.time}</strong></div>
         </div>`,
       footer: `
@@ -899,10 +955,12 @@ snapshot_on: order_created</div>
               <li>规则配置不关联单个渠道，所有已选渠道共用一份全局配置。</li>
               <li>全局配置仅包含“回收价（控价前金额）”和“奖励保底发放金额”，演示值分别为 ¥501 和 ¥20。</li>
               <li>奖励对象与比例同样全局共用，演示比例为店员 70%、店长 30%。</li>
+              <li>同类型规则保存时校验渠道占用；父渠道与其子渠道按继承关系联动校验，冲突时阻止保存并指出占用规则。</li>
+              <li>同一订单可同时命中门店保底服务费和每月首单破冰激励，两项分别生成奖励记录。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
               <li>发放记录展示渠道、回收价（控价前金额）、全局配置、对象和发放结果。</li>
               <li>P0 不提供订单追溯页面。</li>
-              <li>月度首单按门店和自然月统计。</li>
+              <li>月度首单按成交店员统计；退回作废后释放该店员当月资格，再次有效成交可重新触发。</li>
             </ul>
           </section>
           <section class="plan-section">
@@ -910,16 +968,14 @@ snapshot_on: order_created</div>
             <p>灰度实验、预算封顶、奖励成本看板、多组织配置、历史订单批量重算、多级审核流及提现渠道改造。</p>
           </section>
           <section class="plan-section">
-            <h3>G1 待确认</h3>
+            <h3>本轮已确认</h3>
             <div class="plan-confirm-list">
-              <div><code>Q-001</code><span>回收价（控价前金额）取哪个正式字段</span></div>
-              <div><code>Q-002</code><span>渠道清单、渠道编码和唯一渠道口径</span></div>
-              <div><code>Q-003</code><span>同一渠道存在多条规则时的优先级</span></div>
-              <div><code>Q-004</code><span>同一订单能否命中两项奖励</span></div>
-              <div><code>Q-005</code><span>月度首单按门店还是按店员统计</span></div>
-              <div><code>Q-006</code><span>奖励实际打款时点</span></div>
-              <div><code>Q-007</code><span>退款后的奖励冲正规则</span></div>
-              <div><code>Q-008</code><span>控价前回收价与最终回收价如何对账</span></div>
+              <div><code>R-001</code><span>回收价（控价前金额）不在产品方案中写死正式技术字段</span></div>
+              <div><code>R-002</code><span>同类型规则保存时校验渠道占用，并支持父渠道、子渠道继承</span></div>
+              <div><code>R-003</code><span>同一订单可以同时命中两项不同类型的专项奖励</span></div>
+              <div><code>R-004</code><span>月度首单按成交店员统计和结算</span></div>
+              <div><code>R-005</code><span>订单退款后奖励作废；已提现奖励需要退回，再次成交可重新触发</span></div>
+              <div><code>R-006</code><span>后台删除“奖励总览”菜单</span></div>
             </div>
           </section>
           <section class="plan-section">
@@ -1156,12 +1212,12 @@ snapshot_on: order_created</div>
   document.getElementById("record-channel-filter")?.addEventListener("change", filterRecords);
 
   window.addEventListener("popstate", () => {
-    const page = window.location.hash.slice(1) || "overview";
+    const page = window.location.hash.slice(1) || "rules";
     navigate(page, { updateHash: false, focus: false });
   });
 
-  const initialPage = window.location.hash.slice(1) || "overview";
-  navigate(PAGE_META[initialPage] ? initialPage : "overview", {
+  const initialPage = window.location.hash.slice(1) || "rules";
+  navigate(PAGE_META[initialPage] ? initialPage : "rules", {
     updateHash: !PAGE_META[initialPage],
     focus: false
   });
