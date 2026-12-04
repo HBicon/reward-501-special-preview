@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f766e" />
     <meta
       name="description"
-      content="渠道化专项奖励 P0 交互原型，演示固定金额、奖励对象、分配比例和按渠道发放策略的配置、发放与追溯。"
+      content="渠道化专项奖励 P0 交互原型，演示固定金额、奖励对象、分配比例、按渠道发放策略和发放记录。"
     />
     <title>专项奖励配置｜渠道化奖励规则</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
@@ -83,18 +83,6 @@
             </a>
           </div>
 
-          <div class="admin-menu-group" aria-labelledby="menu-group-trace">
-            <div class="admin-menu-group-title" id="menu-group-trace">验证与追溯</div>
-            <a class="admin-menu-item nav-item" href="#trace" data-nav="trace" title="订单追溯">
-              <span class="admin-menu-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5M12 7v5l3 2" />
-                </svg>
-              </span>
-              <span class="admin-menu-label">订单追溯</span>
-            </a>
-          </div>
         </nav>
 
         <div class="admin-sider-footer">
@@ -520,166 +508,6 @@
                 <p>尝试更换订单号、门店或状态。</p>
               </div>
             </section>
-          </section>
-
-          <section class="page-view" id="page-trace" data-page="trace" aria-labelledby="trace-title" hidden>
-            <div class="page-head">
-              <div>
-                <div class="eyebrow">ORDER EVIDENCE</div>
-                <h1 id="trace-title">订单追溯</h1>
-                <p>按成交订单核对命中原因、计算依据、人员快照和发放结果。</p>
-              </div>
-            </div>
-
-            <section class="trace-search-card">
-              <div>
-                <span class="search-kicker">P0 追溯主键</span>
-                <h2>输入订单号，查看专项奖励完整证据</h2>
-              </div>
-              <form class="trace-search-form" id="trace-search-form">
-                <label>
-                  <span class="sr-only">订单号</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-                  <input id="trace-search-input" type="search" value="SC-20261204-0936" placeholder="输入订单号，如 SC-20261204-0936" />
-                </label>
-                <button class="button button-primary" type="submit">查询订单</button>
-              </form>
-              <div class="sample-orders">
-                <span>示例订单</span>
-                <button type="button" data-sample-order="SC-20261204-0936">两项叠加</button>
-                <button type="button" data-sample-order="SC-20261204-0881">仅首单奖励</button>
-                <button type="button" data-sample-order="SC-20261204-0398">未达配置门槛</button>
-              </div>
-            </section>
-
-            <div class="trace-result" id="trace-result">
-              <section class="order-hero-card" aria-labelledby="order-title">
-                <div class="order-hero-main">
-                  <span class="order-device-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M10 5h4M11 18.5h2" /></svg>
-                  </span>
-                  <div>
-                    <div class="order-label-row">
-                      <span>成交订单</span>
-                      <span class="status-pill success"><i></i>已成交</span>
-                    </div>
-                    <h2 id="order-title"><span id="trace-order-no">SC-20261204-0936</span><em id="trace-order-tag">两项奖励命中</em></h2>
-                    <p><span id="trace-product">iPhone 15 Pro · 256GB</span><i></i><span id="trace-store">星河路店</span><i></i><span>2026-12-04 14:32</span></p>
-                  </div>
-                </div>
-                <div class="order-amount-block">
-                  <span>订单成交金额</span>
-                  <strong id="trace-order-amount">¥6,280</strong>
-                  <small id="trace-threshold-note">配置门槛 ¥501.00 · 到店回收</small>
-                </div>
-              </section>
-
-              <div class="trace-summary-row">
-                <div><span>命中奖励</span><strong id="trace-hit-count">2 项</strong></div>
-                <div><span>奖励总额</span><strong id="trace-total-reward">¥40.00</strong></div>
-                <div><span>发放状态</span><strong class="positive" id="trace-status">全部已发放</strong></div>
-                <div><span>规则快照</span><strong id="trace-rule-version">v1.4 / v1.3</strong></div>
-              </div>
-
-              <div class="trace-main-grid">
-                <div class="trace-left">
-                  <section class="content-card reward-evidence-card" aria-labelledby="evidence-title">
-                    <div class="section-heading">
-                      <div>
-                        <h2 id="evidence-title">奖励命中明细</h2>
-                        <p>每一项奖励独立判断、独立计算、独立发放。</p>
-                      </div>
-                      <span class="soft-tag">订单快照</span>
-                    </div>
-                    <div id="trace-reward-list" class="trace-reward-list">
-                      <article class="trace-reward-item is-hit">
-                        <div class="trace-reward-head">
-                          <span class="type-mark guarantee">保底</span>
-                          <div><h3>门店保底服务费</h3><p>正常实得 ¥11.24，低于触发阈值 ¥20</p></div>
-                          <span class="status-pill success"><i></i>已发放</span>
-                        </div>
-                        <div class="evidence-equation">
-                          <div><span>固定奖励</span><strong>¥20.00</strong></div>
-                          <b aria-hidden="true">=</b>
-                          <div><span>店员 70%</span><strong>¥14.00</strong></div>
-                          <b aria-hidden="true">+</b>
-                          <div><span>店长 30%</span><strong>¥6.00</strong></div>
-                        </div>
-                      </article>
-                      <article class="trace-reward-item is-hit">
-                        <div class="trace-reward-head">
-                          <span class="type-mark monthly">首单</span>
-                          <div><h3>每月首单破冰激励</h3><p>星河路店 2026年12月第 1 笔有效成交</p></div>
-                          <span class="status-pill success"><i></i>已发放</span>
-                        </div>
-                        <div class="evidence-equation">
-                          <div><span>固定奖励</span><strong>¥20.00</strong></div>
-                          <b aria-hidden="true">=</b>
-                          <div><span>店员 70%</span><strong>¥14.00</strong></div>
-                          <b aria-hidden="true">+</b>
-                          <div><span>店长 30%</span><strong>¥6.00</strong></div>
-                        </div>
-                      </article>
-                    </div>
-                  </section>
-
-                  <section class="content-card" aria-labelledby="fact-title">
-                    <div class="section-heading">
-                      <div>
-                        <h2 id="fact-title">计算依据</h2>
-                        <p>订单成交时锁定的规则和业务事实。</p>
-                      </div>
-                      <button class="text-button" type="button" data-action="open-plan">查看规则口径</button>
-                    </div>
-                    <div class="fact-grid">
-                      <div><span>成交金额</span><strong id="fact-amount">¥6,280</strong><small>按订单成交口径锁定</small></div>
-                      <div><span>回收价</span><strong id="fact-recovery-price">¥5,180.00</strong><small>成交时业务快照</small></div>
-                      <div><span>适用渠道</span><strong id="fact-channel">到店回收</strong><small>用于匹配渠道发放策略</small></div>
-                      <div><span>配置门槛</span><strong id="fact-threshold">¥501.00</strong><small>各项奖励按所属规则快照</small></div>
-                      <div><span>门店正常实得</span><strong id="fact-net">¥11.24</strong><small>不包含本奖励及其他专项奖励</small></div>
-                      <div><span>门店 / 自然月</span><strong id="fact-month">星河路店 · 202612</strong><small>Asia/Shanghai</small></div>
-                      <div><span>成交店员快照</span><strong id="fact-staff">林晓 · S-0286</strong><small>订单成交后不随人员变更</small></div>
-                      <div><span>所属店长快照</span><strong id="fact-manager">陈锋 · M-0132</strong><small>可正常接收奖励</small></div>
-                      <div><span>幂等结果</span><strong>首次生成</strong><small>重复消息不会重复发奖</small></div>
-                    </div>
-                  </section>
-                </div>
-
-                <aside class="trace-right">
-                  <section class="content-card" aria-labelledby="timeline-title">
-                    <div class="section-heading compact">
-                      <div>
-                        <h2 id="timeline-title">发放进度</h2>
-                        <p>从命中到发放的完整链路</p>
-                      </div>
-                    </div>
-                    <ol class="timeline" id="trace-timeline">
-                      <li class="done"><span class="timeline-dot">✓</span><div><strong>订单成交</strong><p>锁定渠道、回收价、金额及人员快照</p><time>14:32:08</time></div></li>
-                      <li class="done"><span class="timeline-dot">✓</span><div><strong>规则命中</strong><p>保底与月度首单均命中</p><time>14:32:09</time></div></li>
-                      <li class="done"><span class="timeline-dot">✓</span><div><strong>金额计算</strong><p>尾差 0，合计 ¥40.00</p><time>14:32:09</time></div></li>
-                      <li class="done"><span class="timeline-dot">✓</span><div><strong>奖励已发放</strong><p>店员、店长均成功入账</p><time>14:32:12</time></div></li>
-                    </ol>
-                  </section>
-
-                  <section class="content-card relation-card" aria-labelledby="relation-title">
-                    <div class="section-heading compact">
-                      <div>
-                        <h2 id="relation-title">关联记录</h2>
-                        <p id="trace-relation-note">两笔奖励分别独立生成流水</p>
-                      </div>
-                    </div>
-                    <div id="trace-relations"></div>
-                  </section>
-                </aside>
-              </div>
-            </div>
-
-            <div class="trace-empty" id="trace-empty" hidden>
-              <span class="trace-empty-icon" aria-hidden="true">⌕</span>
-              <h2>未找到订单数据</h2>
-              <p>请使用页面提供的脱敏示例订单号查询。</p>
-              <button class="button" type="button" data-sample-order="SC-20261204-0936">加载示例订单</button>
-            </div>
           </section>
 
           <footer class="workspace-footer">

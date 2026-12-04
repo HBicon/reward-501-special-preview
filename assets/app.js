@@ -16,11 +16,6 @@
       title: "发放记录",
       header: "发放记录",
       breadcrumb: ["专项奖励", "规则与事件", "发放记录"]
-    },
-    trace: {
-      title: "订单追溯",
-      header: "订单追溯",
-      breadcrumb: ["专项奖励", "验证与追溯", "订单追溯"]
     }
   };
 
@@ -213,123 +208,6 @@
       reason: "到店回收成交金额达到 ¥501.00，门店正常实得 ¥12.00，低于 ¥20.00 触发值",
       account: "店员、店长账户均已接收",
       idempotency: "订单ID + STORE_GUARANTEE + v1.4"
-    }
-  };
-
-  const TRACE_DATA = {
-    "SC-20261204-0936": {
-      tag: "两项奖励命中",
-      product: "iPhone 15 Pro · 256GB",
-      store: "星河路店",
-      channel: "到店回收",
-      recoveryPrice: "¥5,180.00",
-      amount: "¥6,280",
-      threshold: "¥501.00",
-      hitCount: "2 项",
-      total: "¥40.00",
-      status: "全部已发放",
-      versions: "v1.4 / v1.3",
-      net: "¥11.24",
-      month: "星河路店 · 202612",
-      staff: "林晓 · S-0286",
-      manager: "陈锋 · M-0132",
-      recordedAt: "2026-12-04 14:32:08",
-      recordIds: ["R-20261204-001", "R-20261204-002"],
-      rewards: [
-        {
-          type: "guarantee",
-          label: "门店保底服务费",
-          reason: "到店回收渠道门槛 ¥501.00；正常实得 ¥11.24，低于触发值 ¥20.00",
-          status: "已发放",
-          statusClass: "success",
-          amount: 20,
-          targets: [
-            { label: "店员", ratio: 70, amount: 14 },
-            { label: "店长", ratio: 30, amount: 6 }
-          ]
-        },
-        {
-          type: "monthly",
-          label: "每月首单破冰激励",
-          reason: "到店回收渠道门槛 ¥501.00；星河路店 2026年12月第 1 笔有效成交",
-          status: "已发放",
-          statusClass: "success",
-          amount: 20,
-          targets: [
-            { label: "店员", ratio: 70, amount: 14 },
-            { label: "店长", ratio: 30, amount: 6 }
-          ]
-        }
-      ]
-    },
-    "SC-20261204-0881": {
-      tag: "首单奖励命中",
-      product: "华为 Mate 60 Pro · 512GB",
-      store: "云栖店",
-      channel: "上门回收",
-      recoveryPrice: "¥3,820.00",
-      amount: "¥4,460",
-      threshold: "¥699.00 / ¥501.00",
-      hitCount: "1 项",
-      total: "¥20.00",
-      status: "已发放",
-      versions: "v1.3",
-      net: "¥26.80",
-      month: "云栖店 · 202612",
-      staff: "周言 · S-0391",
-      manager: "刘畅 · M-0208",
-      recordedAt: "2026-12-04 13:48:12",
-      recordIds: ["R-20261204-002"],
-      rewards: [
-        {
-          type: "monthly",
-          label: "每月首单破冰激励",
-          reason: "上门回收渠道统一门槛 ¥501.00；云栖店 2026年12月第 1 笔有效成交",
-          status: "已发放",
-          statusClass: "success",
-          amount: 20,
-          targets: [
-            { label: "店员", ratio: 70, amount: 14 },
-            { label: "店长", ratio: 30, amount: 6 }
-          ]
-        }
-      ],
-      guaranteeMiss: "上门回收渠道门槛 ¥699.00、触发值 ¥25.00；本单正常实得 ¥26.80，未低于触发值"
-    },
-    "SC-20261204-0398": {
-      tag: "未达配置门槛",
-      product: "小米 14 · 256GB",
-      store: "江湾店",
-      channel: "到店回收",
-      recoveryPrice: "¥290.00",
-      amount: "¥398.00",
-      threshold: "¥501.00",
-      hitCount: "0 项",
-      total: "¥0.00",
-      status: "无专项奖励",
-      versions: "无需锁定",
-      net: "¥10.50",
-      month: "江湾店 · 202612",
-      staff: "吴桐 · S-0420",
-      manager: "沈舟 · M-0226",
-      recordedAt: "2026-12-04 14:32:08",
-      recordIds: [],
-      rewards: [
-        {
-          type: "guarantee",
-          label: "门店保底服务费",
-          reason: "成交金额 ¥398.00，未达到到店回收渠道配置门槛 ¥501.00",
-          status: "未命中",
-          statusClass: "info"
-        },
-        {
-          type: "monthly",
-          label: "每月首单破冰激励",
-          reason: "成交金额 ¥398.00，未达到到店回收渠道配置门槛 ¥501.00",
-          status: "未命中",
-          statusClass: "info"
-        }
-      ]
     }
   };
 
@@ -1011,7 +889,7 @@ snapshot_on: order_created</div>
         <div class="plan-sections">
           <section class="plan-section">
             <h3>本期业务闭环</h3>
-            <p>运营选择渠道并配置发放策略 → 发布版本 → 订单成交 → 按渠道门槛判断命中 → 计算店员和店长奖励 → 幂等发放 → 订单追溯。</p>
+            <p>运营选择渠道并配置发放策略 → 发布版本 → 订单成交 → 按渠道门槛判断命中 → 计算店员和店长奖励 → 幂等发放 → 在发放记录中查询结果。</p>
           </section>
           <section class="plan-section">
             <h3>当前演示口径</h3>
@@ -1020,7 +898,8 @@ snapshot_on: order_created</div>
               <li>支持统一策略和按渠道独立配置；渠道为到店回收、上门回收、邮寄回收。</li>
               <li>奖励对象与比例跨渠道共用，演示比例为店员 70%、店长 30%。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
-              <li>发放记录展示回收价，并保留订单追溯能力。</li>
+              <li>发放记录展示渠道、回收价、门槛、对象和发放结果。</li>
+              <li>P0 不提供订单追溯页面。</li>
               <li>月度首单按门店和自然月统计。</li>
             </ul>
           </section>
@@ -1048,120 +927,6 @@ snapshot_on: order_created</div>
         </div>`,
       footer: `<button class="button button-primary" type="button" data-action="close-drawer">了解</button>`
     });
-  }
-
-  function renderTrace(orderNo) {
-    const normalized = orderNo.trim().toUpperCase();
-    const data = TRACE_DATA[normalized];
-    const result = document.getElementById("trace-result");
-    const empty = document.getElementById("trace-empty");
-    if (!data) {
-      result.hidden = true;
-      empty.hidden = false;
-      return;
-    }
-
-    result.hidden = false;
-    empty.hidden = true;
-    document.getElementById("trace-search-input").value = normalized;
-    setText(document.getElementById("trace-order-no"), normalized);
-    setText(document.getElementById("trace-order-tag"), data.tag);
-    setText(document.getElementById("trace-product"), data.product);
-    setText(document.getElementById("trace-store"), data.store);
-    setText(document.getElementById("trace-order-amount"), data.amount);
-    setText(document.getElementById("trace-threshold-note"), `配置门槛 ${data.threshold} · ${data.channel}`);
-    setText(document.getElementById("trace-hit-count"), data.hitCount);
-    setText(document.getElementById("trace-total-reward"), data.total);
-    setText(document.getElementById("trace-status"), data.status);
-    setText(document.getElementById("trace-rule-version"), data.versions);
-    setText(document.getElementById("fact-amount"), data.amount);
-    setText(document.getElementById("fact-channel"), data.channel);
-    setText(document.getElementById("fact-recovery-price"), data.recoveryPrice);
-    setText(document.getElementById("fact-threshold"), data.threshold);
-    setText(document.getElementById("fact-net"), data.net);
-    setText(document.getElementById("fact-month"), data.month);
-    setText(document.getElementById("fact-staff"), data.staff);
-    setText(document.getElementById("fact-manager"), data.manager);
-
-    const list = document.getElementById("trace-reward-list");
-    const cards = data.rewards
-      .map(
-        (reward) => `
-          <article class="trace-reward-item ${reward.status === "已发放" ? "is-hit" : ""}">
-            <div class="trace-reward-head">
-              <span class="type-mark ${reward.type}">${reward.type === "guarantee" ? "保底" : "首单"}</span>
-              <div><h3>${reward.label}</h3><p>${reward.reason}</p></div>
-              <span class="status-pill ${reward.statusClass}"><i></i>${reward.status}</span>
-            </div>
-            ${
-              reward.status === "已发放"
-                ? `<div class="evidence-equation">
-                    <div><span>固定奖励</span><strong>¥${Number(reward.amount).toFixed(2)}</strong></div>
-                    <b aria-hidden="true">=</b>
-                    ${reward.targets
-                      .map(
-                        (target, index) => `${index ? "<b aria-hidden=\"true\">+</b>" : ""}<div><span>${target.label} ${target.ratio}%</span><strong>¥${Number(target.amount).toFixed(2)}</strong></div>`
-                      )
-                      .join("")}
-                  </div>`
-                : ""
-            }
-          </article>`
-      )
-      .join("");
-    const missCard = data.guaranteeMiss
-      ? `<article class="trace-reward-item">
-          <div class="trace-reward-head">
-            <span class="type-mark guarantee">保底</span>
-            <div><h3>门店保底服务费</h3><p>${data.guaranteeMiss}</p></div>
-            <span class="status-pill info"><i></i>未命中</span>
-          </div>
-        </article>`
-      : "";
-    list.innerHTML = cards + missCard;
-
-    const hitRewards = data.rewards.filter((reward) => reward.status === "已发放");
-    const recordedTime = data.recordedAt || "14:32:08";
-    const timeline = document.getElementById("trace-timeline");
-    if (timeline) {
-      timeline.innerHTML = hitRewards.length
-        ? `
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>订单成交</strong><p>锁定 ${data.channel}、回收价、金额及人员快照</p><time>${recordedTime.slice(11)}</time></div></li>
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>规则命中</strong><p>${hitRewards.map((reward) => reward.label.replace("每月首单破冰激励", "首单奖励").replace("门店保底服务费", "保底奖励")).join("、")}命中</p><time>${recordedTime.slice(11)}</time></div></li>
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>金额计算</strong><p>按渠道金额和比例拆分，合计 ${data.total}</p><time>${recordedTime.slice(11)}</time></div></li>
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>奖励已发放</strong><p>全部奖励对象已完成发放</p><time>${recordedTime.slice(11)}</time></div></li>`
-        : `
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>订单成交</strong><p>锁定 ${data.channel}、回收价、金额及人员快照</p><time>${recordedTime.slice(11)}</time></div></li>
-          <li class="done"><span class="timeline-dot">✓</span><div><strong>规则判断</strong><p>成交金额未达到当前渠道配置门槛</p><time>${recordedTime.slice(11)}</time></div></li>
-          <li><span class="timeline-dot">—</span><div><strong>未生成奖励</strong><p>不创建奖励记录，无需发放</p><time>${recordedTime.slice(11)}</time></div></li>`;
-    }
-
-    const relations = document.getElementById("trace-relations");
-    const relationNote = document.getElementById("trace-relation-note");
-    if (relations) {
-      const relationRecords = data.recordIds.map((id) => RECORD_DATA[id]).filter(Boolean);
-      relations.innerHTML = relationRecords.length
-        ? relationRecords
-            .map(
-              (record) => `
-                <button class="relation-item" type="button" data-action="view-record" data-record="${record.id}">
-                  <span class="type-mark ${record.type}">${record.type === "guarantee" ? "保底" : "首单"}</span>
-                  <span><strong>${record.rewardNo}</strong><small>${record.typeLabel} · ¥${record.amount}</small></span>
-                  <b aria-hidden="true">→</b>
-                </button>`
-            )
-            .join("")
-        : `
-          <div class="relation-empty">
-            <strong>无关联奖励记录</strong>
-            <p>本单未达到当前渠道门槛，未生成奖励流水。</p>
-          </div>`;
-    }
-    if (relationNote) {
-      relationNote.textContent = hitRewards.length
-        ? `${hitRewards.length} 笔奖励分别独立生成流水`
-        : "本单无需生成奖励流水";
-    }
   }
 
   function filterRules() {
@@ -1327,11 +1092,6 @@ snapshot_on: order_created</div>
       return;
     }
 
-    const sample = event.target.closest("[data-sample-order]");
-    if (sample) {
-      document.getElementById("trace-search-input").value = sample.dataset.sampleOrder;
-      renderTrace(sample.dataset.sampleOrder);
-    }
   });
 
   document.addEventListener("keydown", (event) => {
@@ -1398,19 +1158,14 @@ snapshot_on: order_created</div>
   document.getElementById("record-type-filter")?.addEventListener("change", filterRecords);
   document.getElementById("record-channel-filter")?.addEventListener("change", filterRecords);
 
-  document.getElementById("trace-search-form")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const value = document.getElementById("trace-search-input").value;
-    renderTrace(value);
-    const found = Boolean(TRACE_DATA[value.trim().toUpperCase()]);
-    showToast(found ? "订单追溯信息已更新" : "未找到该演示订单");
-  });
-
   window.addEventListener("popstate", () => {
     const page = window.location.hash.slice(1) || "overview";
     navigate(page, { updateHash: false, focus: false });
   });
 
   const initialPage = window.location.hash.slice(1) || "overview";
-  navigate(PAGE_META[initialPage] ? initialPage : "overview", { updateHash: false, focus: false });
+  navigate(PAGE_META[initialPage] ? initialPage : "overview", {
+    updateHash: !PAGE_META[initialPage],
+    focus: false
+  });
 })();
