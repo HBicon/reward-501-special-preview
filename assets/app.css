@@ -2059,6 +2059,93 @@ body.layer-open {
   line-height: 1.45;
 }
 
+.price-range-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.range-separator {
+  color: var(--text-3);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.config-subsection {
+  margin-top: 10px;
+  padding: 11px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.config-subsection-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.config-subsection-heading strong,
+.config-subsection-heading small {
+  display: block;
+}
+
+.config-subsection-heading strong {
+  color: var(--text);
+  font-size: 10px;
+}
+
+.config-subsection-heading strong em {
+  margin-left: 3px;
+  color: var(--red);
+  font-style: normal;
+}
+
+.config-subsection-heading small {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 8px;
+}
+
+.ratio-total {
+  flex: 0 0 auto;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ratio-total.is-invalid {
+  color: var(--red);
+}
+
+.preview-subsection {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.detail-inline-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-inline-heading strong {
+  font-size: 10px;
+}
+
+.detail-inline-heading span {
+  color: var(--text-3);
+  font-size: 8px;
+}
+
 .channel-config-list {
   display: grid;
   gap: 8px;
@@ -3015,6 +3102,14 @@ body.layer-open {
 
   .global-config-grid {
     grid-template-columns: 1fr;
+  }
+
+  .price-range-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .range-separator {
+    text-align: center;
   }
 
   .channel-config-name {
