@@ -21,6 +21,11 @@
     { key: "store-child", label: "到店回收 / 合作门店（演示）", parent: "store" }
   ];
 
+  const GUARANTEE_PREVIEW_ALLOCATION = [
+    { key: "staff", label: "店员", amount: 8 },
+    { key: "manager", label: "店长", amount: 6 }
+  ];
+
   const RULE_DATA = {
     guarantee: {
       key: "guarantee",
@@ -34,17 +39,11 @@
       globalConfig: {
         recoveryPriceMin: "501",
         recoveryPriceMax: "6000",
-        guaranteedAmount: "20",
-        existingStaffAward: "8",
-        existingManagerAward: "6"
+        guaranteedAmount: "20"
       },
-      targets: [
-        { key: "staff", label: "店员", ratio: 70, amount: 14 },
-        { key: "manager", label: "店长", ratio: 30, amount: 6 }
-      ],
       start: "2026-10-18T17:00",
       end: "",
-      description: "自主控价奖励合计不足封顶金额时补齐差额，再按店员、店长比例拆分。",
+      description: "自主控价奖励合计不足封顶金额时补齐差额，按该订单自主控价实际发放对象比例拆分。",
       condition: "渠道匹配、回收价位于配置价格段，且自主控价奖励合计低于封顶金额",
       scope: "全部门店",
       publisher: "财务审核员",
@@ -94,15 +93,15 @@
       baseManagerAward: "6.00",
       capAmount: "20.00",
       amount: "6.00",
-      staffAmount: "4.20",
-      managerAmount: "1.80",
-      staffRatio: 70,
-      managerRatio: 30,
+      staffAmount: "3.43",
+      managerAmount: "2.57",
+      staffRatio: 57.14,
+      managerRatio: 42.86,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 14:32:08",
       version: "v1.5",
-      reason: "自主控价奖励合计 ¥14.00，低于补齐封顶金额 ¥20.00，应补发 ¥6.00",
+      reason: "自主控价奖励合计 ¥14.00，按实际发放比例 57.14% / 42.86% 补齐 ¥6.00",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；已提现部分等额退回或扣回。",
       idempotency: "订单ID + STORE_GUARANTEE + v1.5"
@@ -151,15 +150,15 @@
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "8.00",
-      staffAmount: "5.60",
-      managerAmount: "2.40",
-      staffRatio: 70,
-      managerRatio: 30,
+      staffAmount: "4.67",
+      managerAmount: "3.33",
+      staffRatio: 58.33,
+      managerRatio: 41.67,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 11:20:46",
       version: "v1.5",
-      reason: "自主控价奖励合计 ¥12.00，低于补齐封顶金额 ¥20.00，应补发 ¥8.00",
+      reason: "自主控价奖励合计 ¥12.00，按实际发放比例 58.33% / 41.67% 补齐 ¥8.00",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；已提现部分等额退回或扣回。",
       idempotency: "订单ID + STORE_GUARANTEE + v1.5"
@@ -208,15 +207,15 @@
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "8.00",
-      staffAmount: "5.60",
-      managerAmount: "2.40",
-      staffRatio: 70,
-      managerRatio: 30,
+      staffAmount: "4.67",
+      managerAmount: "3.33",
+      staffRatio: 58.33,
+      managerRatio: 41.67,
       status: "recovering",
       statusLabel: "追回中",
       time: "2026-12-03 18:40:15",
       version: "v1.5",
-      reason: "自主控价奖励合计 ¥12.00，补齐 ¥8.00；店员与店长同为顾安，分别发放",
+      reason: "自主控价奖励合计 ¥12.00，按实际发放比例 58.33% / 41.67% 补齐 ¥8.00；店员与店长同为顾安，分别发放",
       account: "同一人两条付款明细正常发放；退款后进入奖励追回",
       refundRule: "订单退款后补齐奖励作废；两条付款明细分别追回，已提现部分等额退回或扣回。",
       idempotency: "订单ID + STORE_GUARANTEE + v1.5"
@@ -238,15 +237,15 @@
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "9.00",
-      staffAmount: "6.30",
-      managerAmount: "2.70",
-      staffRatio: 70,
-      managerRatio: 30,
+      staffAmount: "4.91",
+      managerAmount: "4.09",
+      staffRatio: 54.55,
+      managerRatio: 45.45,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 09:26:08",
       version: "v1.5",
-      reason: "父渠道“到店回收”命中门店保底规则，演示子渠道继承父渠道配置",
+      reason: "父渠道“到店回收”命中门店保底规则，按自主控价实际发放比例 54.55% / 45.45% 补齐",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；未提现奖励收回，已提现奖励等额退回或扣回。",
       idempotency: "订单ID + STORE_GUARANTEE + v1.5"
@@ -263,9 +262,7 @@
       globalConfig: {
         recoveryPriceMin: "501",
         recoveryPriceMax: "6000",
-        guaranteedAmount: "20",
-        existingStaffAward: "8",
-        existingManagerAward: "6"
+        guaranteedAmount: "20"
       },
       targets: {
         staff: { checked: true, ratio: "70" },
@@ -491,9 +488,7 @@
     return {
       recoveryPriceMin: "501",
       recoveryPriceMax: "6000",
-      guaranteedAmount: "20",
-      existingStaffAward: "8",
-      existingManagerAward: "6"
+      guaranteedAmount: "20"
     };
   }
 
@@ -575,9 +570,7 @@
     const globalConfig = {
       recoveryPriceMin: rule?.globalConfig?.recoveryPriceMin ?? defaults.recoveryPriceMin,
       recoveryPriceMax: rule?.globalConfig?.recoveryPriceMax ?? defaults.recoveryPriceMax,
-      guaranteedAmount: rule?.globalConfig?.guaranteedAmount ?? defaults.guaranteedAmount,
-      existingStaffAward: rule?.globalConfig?.existingStaffAward ?? defaults.existingStaffAward,
-      existingManagerAward: rule?.globalConfig?.existingManagerAward ?? defaults.existingManagerAward
+      guaranteedAmount: rule?.globalConfig?.guaranteedAmount ?? defaults.guaranteedAmount
     };
     const selectedChannels = rule?.channels?.length ? rule.channels : CHANNELS.map((channel) => channel.key);
     const targets = rule?.targets || [
@@ -679,14 +672,10 @@
                     <div class="input-affix"><span>¥</span><input class="form-control" id="editor-guaranteed-amount" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.guaranteedAmount)}" aria-label="奖励保底补齐封顶金额" data-global-config-field="guaranteedAmount" /></div>
                     <small>仅补自主控价奖励与封顶金额之间的差额。</small>
                   </label>
-                  <label class="form-field">
-                    <span>演示：自主控价店员奖励</span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0" step="0.01" value="${escapeHtml(globalConfig.existingStaffAward)}" aria-label="演示自主控价店员奖励" data-global-config-field="existingStaffAward" /></div>
-                  </label>
-                  <label class="form-field">
-                    <span>演示：自主控价店长奖励</span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0" step="0.01" value="${escapeHtml(globalConfig.existingManagerAward)}" aria-label="演示自主控价店长奖励" data-global-config-field="existingManagerAward" /></div>
-                  </label>
+                </div>
+                <div class="allocation-source-note" id="guarantee-allocation-source" ${state.editor.type === "monthly" ? "hidden" : ""}>
+                  <strong>补齐拆分依据</strong>
+                  <span>不单独配置奖励对象和比例。订单成交后，读取该订单自主控价奖励的实际发放对象及比例，并按同一比例拆分补齐金额。</span>
                 </div>
                 <div class="global-config-grid" id="monthly-amount-fields" data-monthly-only hidden>
                   <label class="form-field">
@@ -695,7 +684,7 @@
                     <small>按店员、店长分配比例拆分。</small>
                   </label>
                 </div>
-                <div class="config-subsection">
+                <div class="config-subsection" id="reward-target-config" ${state.editor.type === "guarantee" ? "hidden" : ""}>
                   <div class="config-subsection-heading">
                     <div>
                       <strong>奖励对象与分配<em>*</em></strong>
@@ -760,19 +749,19 @@
     rule.name = state.editor.name.trim();
     rule.channels = selectedChannelKeys();
     rule.globalConfig = { ...state.editor.globalConfig };
-    rule.targets = ["staff", "manager"]
-      .filter((targetKey) => state.editor.targets[targetKey].checked)
-      .map((targetKey) => {
-        const ratio = Number(state.editor.targets[targetKey].ratio || 0);
-        return {
-          key: targetKey,
-          label: targetKey === "staff" ? "店员" : "店长",
-          ratio,
-          amount: rule.key === "monthly"
-            ? Math.round(Number(rule.globalConfig.guaranteedAmount) * ratio) / 100
-            : 0
-        };
-      });
+    if (rule.key === "monthly") {
+      rule.targets = ["staff", "manager"]
+        .filter((targetKey) => state.editor.targets[targetKey].checked)
+        .map((targetKey) => {
+          const ratio = Number(state.editor.targets[targetKey].ratio || 0);
+          return {
+            key: targetKey,
+            label: targetKey === "staff" ? "店员" : "店长",
+            ratio,
+            amount: Math.round(Number(rule.globalConfig.guaranteedAmount) * ratio) / 100
+          };
+        });
+    }
     rule.start = state.editor.start;
     rule.end = state.editor.end;
     rule.description = state.editor.description;
@@ -797,9 +786,9 @@
       }
       const parameterCell = row.querySelector('[data-label="规则参数"]');
       if (parameterCell) {
-        const targetSummary = rule.targets.map((target) => `${target.label} ${target.ratio}%`).join(" / ");
+        const targetSummary = (rule.targets || []).map((target) => `${target.label} ${target.ratio}%`).join(" / ");
         parameterCell.innerHTML = rule.key === "guarantee"
-          ? `<span class="parameter-stack"><strong>补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · ${escapeHtml(targetSummary)}</small></span>`
+          ? `<span class="parameter-stack"><strong>补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · 按自主控价实际发放比例补齐</small></span>`
           : `<span class="parameter-stack"><strong>首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
       }
       const versionCell = row.querySelector('[data-label="版本"] .version-chip');
@@ -848,6 +837,10 @@
         input.disabled = type !== "monthly";
       });
     }
+    const targetConfig = document.getElementById("reward-target-config");
+    if (targetConfig) targetConfig.hidden = type !== "monthly";
+    const allocationSource = document.getElementById("guarantee-allocation-source");
+    if (allocationSource) allocationSource.hidden = type !== "guarantee";
     document.querySelectorAll('[data-global-config-field="guaranteedAmount"]').forEach((input) => {
       input.value = state.editor.globalConfig.guaranteedAmount;
     });
@@ -861,23 +854,33 @@
     if (selectionSummary) selectionSummary.outerHTML = channelSelectionMarkup();
     let ratioTotal = 0;
     const targets = [];
-    ["staff", "manager"].forEach((key) => {
-      const input = document.querySelector(`[data-target-ratio="${key}"]`);
-      const checkbox = document.querySelector(`[data-target-check="${key}"]`);
-      const status = document.querySelector(`[data-ratio-status="${key}"]`);
-      if (!input || !checkbox) return;
-      input.disabled = !checkbox.checked;
-      if (status) status.textContent = checkbox.checked ? "✓" : "—";
-      if (checkbox.checked) {
-        const ratio = Number(input.value || 0);
+    if (type === "guarantee") {
+      const actualTotal = GUARANTEE_PREVIEW_ALLOCATION.reduce((sum, target) => sum + target.amount, 0);
+      GUARANTEE_PREVIEW_ALLOCATION.forEach((target) => {
+        const ratio = actualTotal > 0 ? (target.amount / actualTotal) * 100 : 0;
         ratioTotal += ratio;
-        targets.push({ key, label: key === "staff" ? "店员" : "店长", ratio });
-      }
-    });
+        targets.push({ ...target, ratio });
+      });
+    } else {
+      ["staff", "manager"].forEach((key) => {
+        const input = document.querySelector(`[data-target-ratio="${key}"]`);
+        const checkbox = document.querySelector(`[data-target-check="${key}"]`);
+        const status = document.querySelector(`[data-ratio-status="${key}"]`);
+        if (!input || !checkbox) return;
+        input.disabled = !checkbox.checked;
+        if (status) status.textContent = checkbox.checked ? "✓" : "—";
+        if (checkbox.checked) {
+          const ratio = Number(input.value || 0);
+          ratioTotal += ratio;
+          targets.push({ key, label: key === "staff" ? "店员" : "店长", ratio });
+        }
+      });
+    }
 
     const capAmount = Number(state.editor.globalConfig.guaranteedAmount || 0);
-    const existingTotal = Number(state.editor.globalConfig.existingStaffAward || 0) +
-      Number(state.editor.globalConfig.existingManagerAward || 0);
+    const existingTotal = type === "guarantee"
+      ? GUARANTEE_PREVIEW_ALLOCATION.reduce((sum, target) => sum + target.amount, 0)
+      : 0;
     const amount = type === "guarantee"
       ? Math.max(0, capAmount - existingTotal)
       : capAmount;
@@ -891,7 +894,7 @@
       previewLabel.textContent = type === "guarantee" ? "补齐计算预览" : "首单奖励计算预览";
     }
     if (totalElement) totalElement.textContent = `¥${amount.toFixed(2)}`;
-    if (ratioTotalElement) {
+    if (ratioTotalElement && type === "monthly") {
       ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
       ratioTotalElement.classList.toggle("is-invalid", targets.length === 0 || Math.abs(ratioTotal - 100) > 0.001);
     }
@@ -918,11 +921,11 @@
            <div><span>应补发金额</span><strong>¥${amount.toFixed(2)}</strong></div>`
         : "";
       split.innerHTML = baseRows + calculated
-        .map((target) => `<div><span>${target.label} · ${target.ratio}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
+        .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
         .join("");
     }
 
-    if (ratioError) {
+    if (ratioError && type === "monthly") {
       const invalid = targets.length === 0 || Math.abs(ratioTotal - 100) > 0.001;
       ratioError.hidden = !invalid;
       ratioError.textContent = targets.length === 0
@@ -970,8 +973,10 @@
     if (channelConflict) {
       return `渠道已被生效配置“${channelConflict.name}”占用；同一渠道全局只能出现在一条有效配置中。`;
     }
-    if (!selectedTargets.length) return "请至少选择一个奖励对象。";
-    if (Math.abs(ratioTotal - 100) > 0.001) return "奖励比例合计必须为 100%。";
+    if (state.editor.type === "monthly" && !selectedTargets.length) return "请至少选择一个奖励对象。";
+    if (state.editor.type === "monthly" && Math.abs(ratioTotal - 100) > 0.001) {
+      return "奖励比例合计必须为 100%。";
+    }
     return "";
   }
 
@@ -979,6 +984,18 @@
     const rule = RULE_DATA[key];
     if (!rule) return;
     const config = rule.globalConfig;
+    const targetConfigBlock = rule.key === "guarantee"
+      ? `<div class="detail-inline-heading"><strong>补齐拆分依据</strong><span>订单级数据，不单独配置</span></div>
+         <div class="detail-row"><span>奖励对象</span><strong>读取订单自主控价实际发放对象</strong></div>
+         <div class="detail-row"><span>分配比例</span><strong>按各对象自主控价奖励金额占合计的比例拆分</strong></div>
+         <div class="notice-box"><span>i</span><div>应补发金额为封顶金额减去自主控价奖励合计；每个对象的补发金额按其自主控价实际发放比例计算。</div></div>`
+      : `<div class="detail-inline-heading"><strong>奖励对象与分配</strong><span>比例合计必须为 100%</span></div>
+         ${(rule.targets || []).map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%</strong></div>`).join("")}
+         <div class="detail-row"><span>合计</span><strong>100%</strong></div>
+         <div class="notice-box"><span>i</span><div>首单奖励金额按店员、店长分配比例拆分。</div></div>`;
+    const targetSnapshot = rule.key === "guarantee"
+      ? "allocation_source: autonomous_price_control_actual_distribution"
+      : `targets: ${(rule.targets || []).map((target) => `${target.key}:${target.ratio}%`).join(", ")}`;
     openDrawer({
       kicker: "规则详情",
       title: rule.name,
@@ -995,15 +1012,12 @@
           ${rule.key === "guarantee"
             ? `<div class="detail-row"><span>回收价价格段（控价前金额）</span><strong>¥${Number(config.recoveryPriceMin).toFixed(2)}–¥${Number(config.recoveryPriceMax).toFixed(2)}（含两端）</strong></div>
                <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
-               <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 对象比例</strong></div>`
+               <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 自主控价实际发放比例</strong></div>`
             : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
                <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔有效成交</strong></div>`}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
-          <div class="detail-inline-heading"><strong>奖励对象与分配</strong><span>比例合计必须为 100%</span></div>
-          ${rule.targets.map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%</strong></div>`).join("")}
-          <div class="detail-row"><span>合计</span><strong>100%</strong></div>
-          <div class="notice-box"><span>i</span><div>${rule.key === "guarantee" ? "应补发金额为封顶金额减去自主控价奖励合计，再按店员、店长补齐比例拆分。" : "首单奖励金额按店员、店长分配比例拆分。"}</div></div>
+          ${targetConfigBlock}
           <div class="notice-box"><span>i</span><div>同一渠道全局只能出现在一条有效配置中；父渠道、子渠道和祖先渠道按继承关系联动校验。</div></div>
         </div>
         <div class="detail-block">
@@ -1014,10 +1028,10 @@ rule_type: ${rule.code}
 ${rule.key === "guarantee"
   ? `recovery_price_range_before_price_control=${Number(config.recoveryPriceMin).toFixed(2)}-${Number(config.recoveryPriceMax).toFixed(2)}
 guarantee_cap_amount=${Number(config.guaranteedAmount).toFixed(2)}
-formula: max(0, cap - existing_price_control_award_total) * target_ratio`
+formula: max(0, cap - existing_price_control_award_total) * actual_target_ratio`
   : `monthly_first_order_amount=${Number(config.guaranteedAmount).toFixed(2)}
 formula: monthly_first_order_amount * target_ratio`}
-targets: ${rule.targets.map((target) => `${target.key}:${target.ratio}%`).join(", ")}
+${targetSnapshot}
 snapshot_on: order_created</div>
         </div>
         <div class="notice-box"><span>i</span><div>保存修改后生成新版本，仅影响保存后的新成交订单；已成交订单继续使用原规则快照。</div></div>`,
@@ -1048,6 +1062,7 @@ snapshot_on: order_created</div>
           <div class="detail-row"><span>适用渠道</span><strong>${record.channelLabel}</strong></div>
           ${isGuarantee ? `<div class="detail-row"><span>规则配置价格段</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
           <div class="detail-row"><span>自主控价奖励</span><strong>店员 ¥${record.baseStaffAward} + 店长 ¥${record.baseManagerAward} = ¥${existingTotal.toFixed(2)}</strong></div>
+          <div class="detail-row"><span>自主控价实际发放比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
           <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${record.capAmount}</strong></div>
           <div class="detail-row"><span>应补发金额</span><strong>¥${record.amount}</strong></div>`
             : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${record.amount}</strong></div>`}
@@ -1086,12 +1101,12 @@ snapshot_on: order_created</div>
           <section class="plan-section">
             <h3>当前演示口径</h3>
             <ul>
-              <li>门店保底按配置的回收价价格段判断，并以“封顶金额减自主控价奖励合计”补齐差额，再按店员、店长比例拆分。</li>
+              <li>门店保底只配置回收价价格段和补齐封顶金额；按自主控价实际发放对象比例拆分补齐金额。</li>
               <li>演示封顶金额为 ¥20；自主控价店员奖励 ¥8、店长奖励 ¥6，应补发 ¥6。</li>
               <li>每月首单按成交店员统计自然月首笔有效成交，不按门店统计。</li>
               <li>同一渠道全局只能出现在一条有效配置中；父渠道、子渠道和祖先渠道联动校验。</li>
               <li>演示中“到店回收”是父渠道；其子渠道继承门店保底规则，其他配置不能再次占用父渠道或该子渠道。</li>
-              <li>奖励对象与比例共用，演示比例为店员 70%、店长 30%。</li>
+              <li>每月首单仍配置奖励对象与比例；门店保底不单独配置对象和比例。</li>
               <li>店员、店长付款明细分别记录，来源统一为“店员现金奖励”；同人双身份正常发放。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
               <li>发放报表支持筛选和导出，展示回收价、计算依据、付款来源和退款追回。</li>
@@ -1120,7 +1135,7 @@ snapshot_on: order_created</div>
           </section>
         </div>`,
       footer: `
-        <a class="button" href="./document.html?v=2.1" target="_blank" rel="noopener">打开产品文档</a>
+        <a class="button" href="./document.html?v=2.2" target="_blank" rel="noopener">打开产品文档</a>
         <button class="button button-primary" type="button" data-action="close-drawer">了解</button>`
     });
   }

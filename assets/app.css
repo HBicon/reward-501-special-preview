@@ -2080,6 +2080,27 @@ body.layer-open {
   border-radius: 6px;
 }
 
+.allocation-source-note {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  color: var(--text-2);
+  background: #f3f8f7;
+  border: 1px solid var(--primary-border);
+  border-radius: 6px;
+}
+
+.allocation-source-note strong {
+  color: var(--text);
+  font-size: 9px;
+}
+
+.allocation-source-note span {
+  font-size: 8px;
+  line-height: 1.55;
+}
+
 .config-subsection-heading {
   display: flex;
   align-items: flex-start;
