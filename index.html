@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta
+      name="description"
+      content="501 元以上专项奖励 P0 交互原型，演示门店保底服务费和每月首单破冰激励的配置、发放与追溯。"
+    />
+    <title>专项奖励配置｜501 元以上专项奖励</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/app.css" />
+    <link rel="stylesheet" href="./assets/admin-shell.css" />
+  </head>
+  <body class="admin-body">
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <div
+      class="admin-shell"
+      id="admin-shell"
+      data-storage-key="reward-prototype-shell-collapsed"
+    >
+      <aside class="admin-sider" id="admin-sider" aria-label="后台菜单">
+        <div class="admin-sider-brand">
+          <a class="admin-brand" href="#overview" data-nav="overview" aria-label="专项奖励总览">
+            <span class="admin-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 8.5h14M5 12h9M5 15.5h7" />
+                <path d="M16 14.5h4v4h-4z" />
+              </svg>
+            </span>
+            <span class="admin-brand-text">
+              <strong>回收经营台</strong>
+              <small>REWARD CENTER</small>
+            </span>
+          </a>
+          <button class="admin-sider-close" id="admin-sider-close" type="button" aria-label="关闭菜单">×</button>
+        </div>
+
+        <nav class="admin-menu" aria-label="主导航">
+          <div class="admin-menu-group" aria-labelledby="menu-group-workbench">
+            <div class="admin-menu-group-title" id="menu-group-workbench">工作台</div>
+            <a class="admin-menu-item nav-item is-active" href="#overview" data-nav="overview" aria-current="page" title="奖励总览">
+              <span class="admin-menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+              </span>
+              <span class="admin-menu-label">奖励总览</span>
+            </a>
+          </div>
+
+          <div class="admin-menu-group" aria-labelledby="menu-group-config">
+            <div class="admin-menu-group-title" id="menu-group-config">配置</div>
+            <a class="admin-menu-item nav-item" href="#rules" data-nav="rules" title="奖励规则">
+              <span class="admin-menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                  <circle cx="8" cy="6" r="2" fill="#fff" />
+                  <circle cx="16" cy="12" r="2" fill="#fff" />
+                  <circle cx="10" cy="18" r="2" fill="#fff" />
+                </svg>
+              </span>
+              <span class="admin-menu-label">奖励规则</span>
+            </a>
+          </div>
+
+          <div class="admin-menu-group" aria-labelledby="menu-group-events">
+            <div class="admin-menu-group-title" id="menu-group-events">规则与事件</div>
+            <a class="admin-menu-item nav-item" href="#records" data-nav="records" title="发放记录">
+              <span class="admin-menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4h14v16H5z" />
+                  <path d="M8 8h8M8 12h8M8 16h5" />
+                </svg>
+              </span>
+              <span class="admin-menu-label">发放记录</span>
+              <span class="admin-menu-extra" id="menu-pending-count">3</span>
+            </a>
+          </div>
+
+          <div class="admin-menu-group" aria-labelledby="menu-group-trace">
+            <div class="admin-menu-group-title" id="menu-group-trace">验证与追溯</div>
+            <a class="admin-menu-item nav-item" href="#trace" data-nav="trace" title="订单追溯">
+              <span class="admin-menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5M12 7v5l3 2" />
+                </svg>
+              </span>
+              <span class="admin-menu-label">订单追溯</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="admin-sider-footer">
+          <div class="admin-sider-status"><span>规则版本</span><strong>v1.3</strong></div>
+          <div class="admin-sider-status"><span>运行状态</span><strong><i aria-hidden="true"></i>静态演示</strong></div>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-header">
+          <div class="admin-header-left">
+            <button class="admin-sidebar-trigger" id="admin-sidebar-trigger" type="button" aria-controls="admin-sider" aria-expanded="true" aria-label="收起菜单">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="admin-header-title" id="admin-header-title">奖励总览</div>
+            <span class="admin-header-divider" aria-hidden="true"></span>
+            <span class="admin-env"><i aria-hidden="true"></i><span>评审环境</span></span>
+          </div>
+          <div class="admin-header-right">
+            <span class="admin-demo-badge">脱敏演示</span>
+            <button class="header-text-action" type="button" data-action="open-plan">P0 说明</button>
+            <div class="admin-user" aria-label="当前用户：业务运营">
+              <span class="admin-avatar" aria-hidden="true">运</span>
+              <span class="admin-user-name">业务运营</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="workspace admin-workspace" id="main-content" tabindex="-1">
+          <div class="context-line">
+            <div class="breadcrumb" id="breadcrumb" aria-label="面包屑">
+              <span>专项奖励</span><b>工作台</b><span>奖励总览</span>
+            </div>
+            <span class="context-note">规则口径以 P0 方案评审稿为准</span>
+          </div>
+
+          <section class="page-view is-active" id="page-overview" data-page="overview" aria-labelledby="overview-title">
+            <div class="page-head">
+              <div>
+                <div class="eyebrow">REWARD OPERATIONS</div>
+                <h1 id="overview-title">专项奖励总览</h1>
+                <p>统一管理 501 元以上订单的门店保底服务费与每月首单破冰激励。</p>
+              </div>
+              <div class="page-actions">
+                <button class="button" type="button" data-action="export-records">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14" /></svg>
+                  导出记录
+                </button>
+                <button class="button button-primary" type="button" data-action="new-rule">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  新建规则
+                </button>
+              </div>
+            </div>
+
+            <div class="metric-grid" aria-label="专项奖励核心指标">
+              <article class="metric-card">
+                <div class="metric-label">生效规则 <span class="metric-icon teal" aria-hidden="true">规</span></div>
+                <strong>2</strong>
+                <p><span class="positive">全部正常</span> · 最近发布 10月 18日</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">本月奖励金额 <span class="metric-icon blue" aria-hidden="true">¥</span></div>
+                <strong>¥12,840</strong>
+                <p><span class="positive">较上月 +8.4%</span> · 642 笔</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">待处理 <span class="metric-icon amber" aria-hidden="true">待</span></div>
+                <strong>3</strong>
+                <p><span class="attention">需关注</span> · 人员映射 2 / 发放失败 1</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">发放成功率 <span class="metric-icon green" aria-hidden="true">✓</span></div>
+                <strong>99.2%</strong>
+                <p>近 7 日 · 自动发放 2,108 笔</p>
+              </article>
+            </div>
+
+            <section class="policy-band" aria-labelledby="policy-title">
+              <div class="policy-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 7 3v5c0 4.6-2.9 8.1-7 10-4.1-1.9-7-5.4-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              </div>
+              <div class="policy-copy">
+                <strong id="policy-title">当前口径</strong>
+                <span>成交金额 ≥ ¥501 · 固定奖励 ¥20 · 店员 70% / 店长 30%</span>
+              </div>
+              <div class="policy-badges">
+                <span>两项可叠加</span>
+                <span>首单按门店统计</span>
+              </div>
+              <button class="text-button" type="button" data-action="open-plan">查看评审口径 <span aria-hidden="true">→</span></button>
+            </section>
+
+            <div class="overview-layout">
+              <section class="content-card feature-section" aria-labelledby="feature-title">
+                <div class="section-heading">
+                  <div>
+                    <h2 id="feature-title">501 元以上专项保障</h2>
+                    <p>500 元及以下订单不适用；两项奖励独立判断并分别最多发放一次。</p>
+                  </div>
+                  <span class="soft-tag">P0 范围</span>
+                </div>
+
+                <div class="feature-grid">
+                  <article class="reward-card reward-card--guarantee">
+                    <div class="reward-card-top">
+                      <span class="reward-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9h16v10H4zM7 9V6h10v3M8 13h3" /></svg>
+                      </span>
+                      <span class="reward-index">01</span>
+                    </div>
+                    <div class="reward-amount"><small>固定奖励</small>¥20</div>
+                    <h3>门店保底服务费</h3>
+                    <div class="split-pill"><span>店员 ¥14</span><i aria-hidden="true">+</i><span>店长 ¥6</span></div>
+                    <p>调价让利后门店正常实得低于 ¥20 时触发，系统发放固定金额，不按差额补足。</p>
+                    <div class="reward-card-footer">
+                      <span class="status-pill success"><i></i>已发布</span>
+                      <button class="text-button" type="button" data-action="view-rule" data-rule="guarantee">查看规则</button>
+                    </div>
+                  </article>
+
+                  <article class="reward-card reward-card--monthly">
+                    <div class="reward-card-top">
+                      <span class="reward-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 4v3M18 4v3M4 8h16v12H4zM8 12h3M13 12h3M8 16h3" /><path d="m15 17 1.5-3 1.5 3-1.5 2z" /></svg>
+                      </span>
+                      <span class="reward-index">02</span>
+                    </div>
+                    <div class="reward-amount"><small>固定奖励</small>¥20</div>
+                    <h3>每月首单破冰激励</h3>
+                    <div class="split-pill"><span>店员 ¥14</span><i aria-hidden="true">+</i><span>店长 ¥6</span></div>
+                    <p>每自然月该门店第 1 笔满 ¥501 的有效成交订单额外奖励，可与正常佣金同享。</p>
+                    <div class="reward-card-footer">
+                      <span class="status-pill success"><i></i>已发布</span>
+                      <button class="text-button" type="button" data-action="view-rule" data-rule="monthly">查看规则</button>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <aside class="content-card distribution-card" aria-labelledby="distribution-title">
+                <div class="section-heading compact">
+                  <div>
+                    <h2 id="distribution-title">本月奖励构成</h2>
+                    <p>脱敏示例数据</p>
+                  </div>
+                  <button class="icon-button" type="button" aria-label="更多说明" data-action="open-plan">···</button>
+                </div>
+                <div class="donut-wrap">
+                  <div class="donut" role="img" aria-label="保底奖励 57%，首单奖励 43%">
+                    <div><strong>¥12,840</strong><span>总计</span></div>
+                  </div>
+                </div>
+                <div class="legend-list">
+                  <div><span><i class="legend-dot teal"></i>门店保底服务费</span><strong>57%</strong></div>
+                  <div><span><i class="legend-dot blue"></i>每月首单激励</span><strong>43%</strong></div>
+                </div>
+                <div class="mini-insight">
+                  <span aria-hidden="true">↗</span>
+                  <p><strong>首单奖励较上月增长 12%</strong><br />新门店成交活跃度有所提升</p>
+                </div>
+              </aside>
+            </div>
+
+            <section class="content-card recent-section" aria-labelledby="recent-title">
+              <div class="section-heading">
+                <div>
+                  <h2 id="recent-title">最近发放</h2>
+                  <p>按成交时间展示最近生成的专项奖励记录。</p>
+                </div>
+                <a class="inline-link" href="#records" data-nav="records">全部记录 <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr><th>订单号</th><th>奖励类型</th><th>门店</th><th>奖励金额</th><th>发放状态</th><th>成交时间</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-001">SC-20261204-0936</button></td><td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td><td data-label="门店">星河路店</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 14:32</td></tr>
+                    <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-002">SC-20261204-0881</button></td><td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td><td data-label="门店">云栖店</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 13:48</td></tr>
+                    <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-003">SC-20261204-0752</button></td><td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td><td data-label="门店">江湾店</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill warning"><i></i>待人工处理</span></td><td data-label="成交时间">今天 11:20</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section class="page-view" id="page-rules" data-page="rules" aria-labelledby="rules-title" hidden>
+            <div class="page-head">
+              <div>
+                <div class="eyebrow">RULE CONFIGURATION</div>
+                <h1 id="rules-title">奖励规则</h1>
+                <p>配置固定金额、奖励对象和分配比例；发布后的规则只影响新成交订单。</p>
+              </div>
+              <div class="page-actions">
+                <button class="button" type="button" data-action="open-plan">查看规则口径</button>
+                <button class="button button-primary" type="button" data-action="new-rule">新建规则</button>
+              </div>
+            </div>
+
+            <div class="rule-summary-grid">
+              <article class="summary-strip">
+                <span class="summary-strip-icon teal" aria-hidden="true">保</span>
+                <div><small>门店保底服务费</small><strong>已发布 · v1.3</strong></div>
+                <span class="status-pill success"><i></i>生效中</span>
+              </article>
+              <article class="summary-strip">
+                <span class="summary-strip-icon blue" aria-hidden="true">首</span>
+                <div><small>每月首单破冰激励</small><strong>已发布 · v1.2</strong></div>
+                <span class="status-pill success"><i></i>生效中</span>
+              </article>
+              <article class="summary-strip summary-strip--action" data-action="new-rule" tabindex="0" role="button">
+                <span class="summary-strip-icon neutral" aria-hidden="true">+</span>
+                <div><small>新增规则</small><strong>创建其他专项奖励</strong></div>
+                <span class="inline-arrow" aria-hidden="true">→</span>
+              </article>
+            </div>
+
+            <section class="content-card" aria-labelledby="rules-table-title">
+              <div class="section-heading">
+                <div>
+                  <h2 id="rules-table-title">规则列表</h2>
+                  <p>同一奖励类型在同一时间仅允许一条规则生效。</p>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <label class="search-field">
+                  <span class="sr-only">搜索规则</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                  <input id="rule-search" type="search" placeholder="搜索规则名称" />
+                </label>
+                <label class="select-field">
+                  <span class="sr-only">奖励类型</span>
+                  <select id="rule-type-filter">
+                    <option value="">全部类型</option>
+                    <option value="guarantee">门店保底服务费</option>
+                    <option value="monthly">每月首单破冰激励</option>
+                  </select>
+                </label>
+                <label class="select-field">
+                  <span class="sr-only">规则状态</span>
+                  <select id="rule-status-filter">
+                    <option value="">全部状态</option>
+                    <option value="published">已发布</option>
+                    <option value="draft">草稿</option>
+                    <option value="stopped">已停用</option>
+                  </select>
+                </label>
+                <button class="button filter-reset" type="button" data-action="reset-rule-filter">重置</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="rule-table">
+                  <thead>
+                    <tr>
+                      <th>规则名称</th>
+                      <th>奖励类型</th>
+                      <th>规则参数</th>
+                      <th>状态</th>
+                      <th>生效时间</th>
+                      <th>版本</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-rule-row="guarantee" data-state="published" data-name="门店保底服务费 P0">
+                      <td data-label="规则名称"><strong class="table-primary">门店保底服务费 P0</strong><small>更新于 10月 18日 16:42</small></td>
+                      <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
+                      <td data-label="规则参数"><span class="parameter-stack"><strong>¥20.00</strong><small>≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
+                      <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
+                      <td data-label="生效时间">2026-10-18 17:00</td>
+                      <td data-label="版本"><span class="version-chip">v1.3</span></td>
+                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="guarantee">查看</button><button class="row-link" data-action="edit-rule" data-rule="guarantee">复制新版本</button></div></td>
+                    </tr>
+                    <tr data-rule-row="monthly" data-state="published" data-name="每月首单破冰激励 P0">
+                      <td data-label="规则名称"><strong class="table-primary">每月首单破冰激励 P0</strong><small>更新于 10月 18日 16:38</small></td>
+                      <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
+                      <td data-label="规则参数"><span class="parameter-stack"><strong>¥20.00</strong><small>≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
+                      <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
+                      <td data-label="生效时间">2026-10-18 17:00</td>
+                      <td data-label="版本"><span class="version-chip">v1.2</span></td>
+                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="monthly">查看</button><button class="row-link" data-action="edit-rule" data-rule="monthly">复制新版本</button></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-empty" id="rule-empty" hidden>
+                <span aria-hidden="true">⌕</span>
+                <strong>没有符合条件的规则</strong>
+                <p>调整筛选条件后再试。</p>
+              </div>
+            </section>
+          </section>
+
+          <section class="page-view" id="page-records" data-page="records" aria-labelledby="records-title" hidden>
+            <div class="page-head">
+              <div>
+                <div class="eyebrow">ISSUANCE TRACKING</div>
+                <h1 id="records-title">发放记录</h1>
+                <p>核对每笔订单的奖励对象、比例金额和实际发放进度。</p>
+              </div>
+              <div class="page-actions">
+                <button class="button" type="button" data-action="export-records">导出记录</button>
+              </div>
+            </div>
+
+            <div class="record-stats">
+              <div><span>今日生成</span><strong>86</strong><small>笔奖励</small></div>
+              <div><span>今日已发放</span><strong>82</strong><small class="positive">95.3%</small></div>
+              <div><span>待人工处理</span><strong>3</strong><small class="attention">需要关注</small></div>
+              <div><span>今日奖励金额</span><strong>¥1,720</strong><small>固定金额合计</small></div>
+            </div>
+
+            <section class="content-card" aria-labelledby="records-table-title">
+              <div class="section-heading">
+                <div>
+                  <h2 id="records-table-title">奖励流水</h2>
+                  <p>同一幂等主键只会生成一条有效奖励。</p>
+                </div>
+                <button class="button compact-button" type="button" data-action="retry-all">批量处理失败项</button>
+              </div>
+              <div class="filter-bar">
+                <label class="search-field">
+                  <span class="sr-only">搜索订单号</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                  <input id="record-search" type="search" placeholder="搜索订单号 / 门店" />
+                </label>
+                <label class="select-field">
+                  <span class="sr-only">奖励类型</span>
+                  <select id="record-type-filter">
+                    <option value="">全部奖励</option>
+                    <option value="guarantee">门店保底服务费</option>
+                    <option value="monthly">每月首单破冰激励</option>
+                  </select>
+                </label>
+                <label class="select-field">
+                  <span class="sr-only">发放状态</span>
+                  <select id="record-status-filter">
+                    <option value="">全部状态</option>
+                    <option value="success">已发放</option>
+                    <option value="manual">待人工处理</option>
+                    <option value="failed">发放失败</option>
+                    <option value="partial">部分发放</option>
+                  </select>
+                </label>
+                <button class="button filter-reset" type="button" data-action="reset-record-filter">重置</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table record-table" id="record-table">
+                  <thead>
+                    <tr>
+                      <th>奖励流水 / 订单</th>
+                      <th>奖励类型</th>
+                      <th>门店 / 对象</th>
+                      <th>分配明细</th>
+                      <th>状态</th>
+                      <th>成交时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-record-row="R-20261204-001" data-type="guarantee" data-status="success" data-search="sc-20261204-0936 星河路店 林晓 陈锋">
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0936</strong><small>RW-1204-00936 · 规则 v1.3</small></td>
+                      <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
+                      <td data-label="门店 / 对象"><strong class="table-primary">星河路店</strong><small>林晓 / 陈锋</small></td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
+                      <td data-label="成交时间">今天 14:32</td>
+                      <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-001">详情</button></td>
+                    </tr>
+                    <tr data-record-row="R-20261204-002" data-type="monthly" data-status="success" data-search="sc-20261204-0881 云栖店 周言 刘畅">
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0881</strong><small>RW-1204-00881 · 规则 v1.2</small></td>
+                      <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
+                      <td data-label="门店 / 对象"><strong class="table-primary">云栖店</strong><small>周言 / 刘畅</small></td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
+                      <td data-label="成交时间">今天 13:48</td>
+                      <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-002">详情</button></td>
+                    </tr>
+                    <tr data-record-row="R-20261204-003" data-type="guarantee" data-status="manual" data-search="sc-20261204-0752 江湾店 吴桐 店长缺失">
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0752</strong><small>RW-1204-00752 · 规则 v1.3</small></td>
+                      <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
+                      <td data-label="门店 / 对象"><strong class="table-primary">江湾店</strong><small>吴桐 / 店长缺失</small></td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="状态"><span class="status-pill warning record-status"><i></i>待人工处理</span></td>
+                      <td data-label="成交时间">今天 11:20</td>
+                      <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-003">处理</button></td>
+                    </tr>
+                    <tr data-record-row="R-20261204-004" data-type="monthly" data-status="partial" data-search="sc-20261204-0618 西岸店 唐可 邵宁">
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0618</strong><small>RW-1204-00618 · 规则 v1.2</small></td>
+                      <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
+                      <td data-label="门店 / 对象"><strong class="table-primary">西岸店</strong><small>唐可 / 邵宁</small></td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>店员已发 ¥14 · 店长待发 ¥6</small></span></td>
+                      <td data-label="状态"><span class="status-pill info record-status"><i></i>部分发放</span></td>
+                      <td data-label="成交时间">今天 10:16</td>
+                      <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-004">详情</button></td>
+                    </tr>
+                    <tr data-record-row="R-20261204-005" data-type="guarantee" data-status="failed" data-search="sc-20261203-9822 临港店 顾安 宋予">
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261203-9822</strong><small>RW-1203-09822 · 规则 v1.3</small></td>
+                      <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
+                      <td data-label="门店 / 对象"><strong class="table-primary">临港店</strong><small>顾安 / 宋予</small></td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="状态"><span class="status-pill danger record-status"><i></i>发放失败</span></td>
+                      <td data-label="成交时间">昨天 18:40</td>
+                      <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-005">查看</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-empty" id="record-empty" hidden>
+                <span aria-hidden="true">⌕</span>
+                <strong>没有符合条件的奖励记录</strong>
+                <p>尝试更换订单号、门店或状态。</p>
+              </div>
+            </section>
+          </section>
+
+          <section class="page-view" id="page-trace" data-page="trace" aria-labelledby="trace-title" hidden>
+            <div class="page-head">
+              <div>
+                <div class="eyebrow">ORDER EVIDENCE</div>
+                <h1 id="trace-title">订单追溯</h1>
+                <p>按成交订单核对命中原因、计算依据、人员快照和发放结果。</p>
+              </div>
+            </div>
+
+            <section class="trace-search-card">
+              <div>
+                <span class="search-kicker">P0 追溯主键</span>
+                <h2>输入订单号，查看专项奖励完整证据</h2>
+              </div>
+              <form class="trace-search-form" id="trace-search-form">
+                <label>
+                  <span class="sr-only">订单号</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                  <input id="trace-search-input" type="search" value="SC-20261204-0936" placeholder="输入订单号，如 SC-20261204-0936" />
+                </label>
+                <button class="button button-primary" type="submit">查询订单</button>
+              </form>
+              <div class="sample-orders">
+                <span>示例订单</span>
+                <button type="button" data-sample-order="SC-20261204-0936">两项叠加</button>
+                <button type="button" data-sample-order="SC-20261204-0881">仅首单奖励</button>
+                <button type="button" data-sample-order="SC-20261204-0500">金额不足</button>
+              </div>
+            </section>
+
+            <div class="trace-result" id="trace-result">
+              <section class="order-hero-card" aria-labelledby="order-title">
+                <div class="order-hero-main">
+                  <span class="order-device-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M10 5h4M11 18.5h2" /></svg>
+                  </span>
+                  <div>
+                    <div class="order-label-row">
+                      <span>成交订单</span>
+                      <span class="status-pill success"><i></i>已成交</span>
+                    </div>
+                    <h2 id="order-title"><span id="trace-order-no">SC-20261204-0936</span><em id="trace-order-tag">两项奖励命中</em></h2>
+                    <p><span id="trace-product">iPhone 15 Pro · 256GB</span><i></i><span id="trace-store">星河路店</span><i></i><span>2026-12-04 14:32</span></p>
+                  </div>
+                </div>
+                <div class="order-amount-block">
+                  <span>订单成交金额</span>
+                  <strong id="trace-order-amount">¥6,280</strong>
+                  <small>已达到 ¥501 门槛</small>
+                </div>
+              </section>
+
+              <div class="trace-summary-row">
+                <div><span>命中奖励</span><strong id="trace-hit-count">2 项</strong></div>
+                <div><span>奖励总额</span><strong id="trace-total-reward">¥40.00</strong></div>
+                <div><span>发放状态</span><strong class="positive" id="trace-status">全部已发放</strong></div>
+                <div><span>规则快照</span><strong id="trace-rule-version">v1.3 / v1.2</strong></div>
+              </div>
+
+              <div class="trace-main-grid">
+                <div class="trace-left">
+                  <section class="content-card reward-evidence-card" aria-labelledby="evidence-title">
+                    <div class="section-heading">
+                      <div>
+                        <h2 id="evidence-title">奖励命中明细</h2>
+                        <p>每一项奖励独立判断、独立计算、独立发放。</p>
+                      </div>
+                      <span class="soft-tag">订单快照</span>
+                    </div>
+                    <div id="trace-reward-list" class="trace-reward-list">
+                      <article class="trace-reward-item is-hit">
+                        <div class="trace-reward-head">
+                          <span class="type-mark guarantee">保底</span>
+                          <div><h3>门店保底服务费</h3><p>正常实得 ¥11.24，低于触发阈值 ¥20</p></div>
+                          <span class="status-pill success"><i></i>已发放</span>
+                        </div>
+                        <div class="evidence-equation">
+                          <div><span>固定奖励</span><strong>¥20.00</strong></div>
+                          <b aria-hidden="true">=</b>
+                          <div><span>店员 70%</span><strong>¥14.00</strong></div>
+                          <b aria-hidden="true">+</b>
+                          <div><span>店长 30%</span><strong>¥6.00</strong></div>
+                        </div>
+                      </article>
+                      <article class="trace-reward-item is-hit">
+                        <div class="trace-reward-head">
+                          <span class="type-mark monthly">首单</span>
+                          <div><h3>每月首单破冰激励</h3><p>星河路店 2026年12月第 1 笔有效成交</p></div>
+                          <span class="status-pill success"><i></i>已发放</span>
+                        </div>
+                        <div class="evidence-equation">
+                          <div><span>固定奖励</span><strong>¥20.00</strong></div>
+                          <b aria-hidden="true">=</b>
+                          <div><span>店员 70%</span><strong>¥14.00</strong></div>
+                          <b aria-hidden="true">+</b>
+                          <div><span>店长 30%</span><strong>¥6.00</strong></div>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+
+                  <section class="content-card" aria-labelledby="fact-title">
+                    <div class="section-heading">
+                      <div>
+                        <h2 id="fact-title">计算依据</h2>
+                        <p>订单成交时锁定的规则和业务事实。</p>
+                      </div>
+                      <button class="text-button" type="button" data-action="open-plan">查看规则口径</button>
+                    </div>
+                    <div class="fact-grid">
+                      <div><span>成交金额</span><strong id="fact-amount">¥6,280.00</strong><small>大于等于 ¥501.00</small></div>
+                      <div><span>门店正常实得</span><strong id="fact-net">¥11.24</strong><small>不包含本奖励及其他专项奖励</small></div>
+                      <div><span>门店 / 自然月</span><strong id="fact-month">星河路店 · 202612</strong><small>Asia/Shanghai</small></div>
+                      <div><span>成交店员快照</span><strong id="fact-staff">林晓 · S-0286</strong><small>订单成交后不随人员变更</small></div>
+                      <div><span>所属店长快照</span><strong id="fact-manager">陈锋 · M-0132</strong><small>可正常接收奖励</small></div>
+                      <div><span>幂等结果</span><strong>首次生成</strong><small>重复消息不会重复发奖</small></div>
+                    </div>
+                  </section>
+                </div>
+
+                <aside class="trace-right">
+                  <section class="content-card" aria-labelledby="timeline-title">
+                    <div class="section-heading compact">
+                      <div>
+                        <h2 id="timeline-title">发放进度</h2>
+                        <p>从命中到发放的完整链路</p>
+                      </div>
+                    </div>
+                    <ol class="timeline">
+                      <li class="done"><span class="timeline-dot">✓</span><div><strong>订单成交</strong><p>锁定金额、门店及人员快照</p><time>14:32:08</time></div></li>
+                      <li class="done"><span class="timeline-dot">✓</span><div><strong>规则命中</strong><p>保底与月度首单均命中</p><time>14:32:09</time></div></li>
+                      <li class="done"><span class="timeline-dot">✓</span><div><strong>金额计算</strong><p>尾差 0，合计 ¥40.00</p><time>14:32:09</time></div></li>
+                      <li class="done"><span class="timeline-dot">✓</span><div><strong>奖励已发放</strong><p>店员、店长均成功入账</p><time>14:32:12</time></div></li>
+                    </ol>
+                  </section>
+
+                  <section class="content-card relation-card" aria-labelledby="relation-title">
+                    <div class="section-heading compact">
+                      <div>
+                        <h2 id="relation-title">关联记录</h2>
+                        <p>两笔奖励分别独立生成流水</p>
+                      </div>
+                    </div>
+                    <button class="relation-item" type="button" data-action="view-record" data-record="R-20261204-001">
+                      <span class="type-mark guarantee">保底</span>
+                      <span><strong>RW-1204-00936-G</strong><small>门店保底服务费 · ¥20.00</small></span>
+                      <b aria-hidden="true">→</b>
+                    </button>
+                    <button class="relation-item" type="button" data-action="view-record" data-record="R-20261204-002">
+                      <span class="type-mark monthly">首单</span>
+                      <span><strong>RW-1204-00936-M</strong><small>每月首单激励 · ¥20.00</small></span>
+                      <b aria-hidden="true">→</b>
+                    </button>
+                  </section>
+                </aside>
+              </div>
+            </div>
+
+            <div class="trace-empty" id="trace-empty" hidden>
+              <span class="trace-empty-icon" aria-hidden="true">⌕</span>
+              <h2>未找到订单数据</h2>
+              <p>请使用页面提供的脱敏示例订单号查询。</p>
+              <button class="button" type="button" data-sample-order="SC-20261204-0936">加载示例订单</button>
+            </div>
+          </section>
+
+          <footer class="workspace-footer">
+            <span>专项奖励配置 · P0 交互评审原型</span>
+            <span>演示数据已脱敏 · 不连接真实业务系统</span>
+          </footer>
+        </main>
+      </div>
+
+      <button class="admin-mask" id="admin-mask" type="button" aria-label="关闭菜单"></button>
+    </div>
+
+    <div class="drawer-layer" id="drawer-layer" aria-hidden="true">
+      <button class="layer-mask" type="button" data-action="close-drawer" aria-label="关闭抽屉"></button>
+      <aside class="drawer" id="app-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+        <header class="drawer-header">
+          <div>
+            <span class="drawer-kicker" id="drawer-kicker">规则配置</span>
+            <h2 id="drawer-title">新建专项奖励规则</h2>
+          </div>
+          <button class="drawer-close" type="button" data-action="close-drawer" aria-label="关闭抽屉">×</button>
+        </header>
+        <div class="drawer-body" id="drawer-body"></div>
+        <footer class="drawer-footer" id="drawer-footer"></footer>
+      </aside>
+    </div>
+
+    <div class="modal-layer" id="modal-layer" aria-hidden="true">
+      <button class="layer-mask" type="button" data-action="close-modal" aria-label="关闭弹窗"></button>
+      <section class="modal-card" id="app-modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description" tabindex="-1">
+        <div class="modal-icon" id="modal-icon" aria-hidden="true">!</div>
+        <h2 id="modal-title">确认操作</h2>
+        <p id="modal-description">请确认是否继续。</p>
+        <div class="modal-actions">
+          <button class="button" type="button" data-action="close-modal">取消</button>
+          <button class="button button-primary" id="modal-confirm" type="button">确认</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./assets/admin-shell.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
