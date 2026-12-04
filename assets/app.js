@@ -32,14 +32,14 @@
       version: "v1.5",
       channels: ["store"],
       globalConfig: {
-        recoveryPriceMin: "501",
-        recoveryPriceMax: "6000",
-        guaranteedAmount: "20"
+        priceTiers: [
+          { id: "guarantee-tier-1", min: "501", max: "6000", amount: "20" }
+        ]
       },
       start: "2026-10-18T17:00",
       end: "",
       description: "自主控价奖励合计不足封顶金额时补齐差额，按该订单自主控价实际发放对象比例拆分。",
-      condition: "渠道匹配、回收价位于配置价格段，且自主控价奖励合计低于封顶金额",
+      condition: "渠道匹配、回收价命中配置价格档位，且自主控价奖励合计低于封顶金额",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:06"
@@ -51,12 +51,12 @@
       short: "首单",
       code: "MONTHLY_FIRST_ORDER",
       status: "已发布",
-      version: "v1.5",
+      version: "v1.6",
       channels: ["door"],
       globalConfig: {
-        recoveryPriceMin: "501",
-        recoveryPriceMax: "6000",
-        guaranteedAmount: "20"
+        priceTiers: [
+          { id: "monthly-tier-1", min: "501", max: "6000", amount: "20" }
+        ]
       },
       targets: [
         { key: "staff", label: "店员", ratio: 70, amount: 14 },
@@ -64,8 +64,8 @@
       ],
       start: "2026-10-18T17:00",
       end: "",
-      description: "订单命中回收价价格段后，成交店员每自然月首笔有效成交按配置金额和对象比例发放。",
-      condition: "渠道匹配、回收价位于配置价格段，且为该成交店员本自然月首笔命中价格段的有效成交",
+      description: "订单命中回收价价格档位后，成交店员每自然月首笔有效成交按配置金额和对象比例发放。",
+      condition: "渠道匹配、回收价命中配置价格档位，且为该成交店员本自然月首笔命中价格档位的有效成交",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:02"
@@ -257,9 +257,9 @@
       type: "guarantee",
       channels: { store: true, door: true, mail: true, "store-child": true },
       globalConfig: {
-        recoveryPriceMin: "501",
-        recoveryPriceMax: "6000",
-        guaranteedAmount: "20"
+        priceTiers: [
+          { id: "guarantee-tier-1", min: "501", max: "6000", amount: "20" }
+        ]
       },
       targets: {
         staff: { checked: true, ratio: "70" },
@@ -475,18 +475,77 @@
   }
 
   function ruleChannelSummary(rule) {
-    const priceRange = `回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)}`;
+    const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
     return rule.key === "guarantee"
-      ? `${priceRange} / 补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`
-      : `${priceRange} / 首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`;
+      ? `${tiers.length} 个价格档位 / 按命中档位补齐封顶金额`
+      : `${tiers.length} 个价格档位 / 按命中档位发放首单奖励`;
   }
 
   function defaultGlobalConfig() {
     return {
-      recoveryPriceMin: "501",
-      recoveryPriceMax: "6000",
-      guaranteedAmount: "20"
+      priceTiers: [
+        { id: `tier-${Date.now()}`, min: "501", max: "6000", amount: "20" }
+      ]
     };
+  }
+
+  function normalizePriceTiers(globalConfig, type = "guarantee") {
+    if (Array.isArray(globalConfig?.priceTiers) && globalConfig.priceTiers.length) {
+      return globalConfig.priceTiers.map((tier, index) => ({
+        id: tier.id || `${type}-tier-${index + 1}`,
+        min: String(tier.min ?? ""),
+        max: String(tier.max ?? ""),
+        amount: String(tier.amount ?? "")
+      }));
+    }
+    if (globalConfig?.recoveryPriceMin != null || globalConfig?.recoveryPriceMax != null) {
+      return [
+        {
+          id: `${type}-tier-1`,
+          min: String(globalConfig.recoveryPriceMin ?? ""),
+          max: String(globalConfig.recoveryPriceMax ?? ""),
+          amount: String(globalConfig.guaranteedAmount ?? "")
+        }
+      ];
+    }
+    return defaultGlobalConfig().priceTiers.map((tier, index) => ({
+      ...tier,
+      id: `${type}-tier-${index + 1}`
+    }));
+  }
+
+  function priceTierAmountLabel(type) {
+    return type === "guarantee" ? "奖励保底补齐封顶金额" : "首单奖励金额";
+  }
+
+  function priceTierMarkup(tiers, type) {
+    return tiers
+      .map(
+        (tier, index) => `
+          <div class="price-tier-row" data-price-tier-row data-tier-id="${escapeHtml(tier.id)}">
+            <div class="price-tier-heading">
+              <strong>价格档位 ${index + 1}</strong>
+              <button class="tier-delete-button" type="button" data-action="delete-price-tier" data-tier-id="${escapeHtml(tier.id)}" ${tiers.length === 1 ? "disabled" : ""} aria-label="删除价格档位 ${index + 1}">删除</button>
+            </div>
+            <div class="price-tier-fields">
+              <label class="form-field">
+                <span>回收价区间（控价前金额）<em>*</em></span>
+                <div class="price-range-inputs">
+                  <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(tier.min)}" aria-label="价格档位 ${index + 1} 最低回收价" data-tier-field="min" /></div>
+                  <span class="range-separator">至</span>
+                  <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(tier.max)}" aria-label="价格档位 ${index + 1} 最高回收价" data-tier-field="max" /></div>
+                </div>
+                <small>包含最低价和最高价；档位之间不得重叠。</small>
+              </label>
+              <label class="form-field">
+                <span data-tier-amount-label>${priceTierAmountLabel(type)}<em>*</em></span>
+                <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(tier.amount)}" aria-label="${priceTierAmountLabel(type)}" data-tier-field="amount" /></div>
+                <small>${type === "guarantee" ? "订单命中该档位时使用此封顶金额。" : "订单命中该档位时使用此首单奖励金额。"}</small>
+              </label>
+            </div>
+          </div>`
+      )
+      .join("");
   }
 
   function selectedChannelKeys() {
@@ -565,9 +624,7 @@
     const type = rule ? rule.key || rule.type : "guarantee";
     const defaults = defaultGlobalConfig();
     const globalConfig = {
-      recoveryPriceMin: rule?.globalConfig?.recoveryPriceMin ?? defaults.recoveryPriceMin,
-      recoveryPriceMax: rule?.globalConfig?.recoveryPriceMax ?? defaults.recoveryPriceMax,
-      guaranteedAmount: rule?.globalConfig?.guaranteedAmount ?? defaults.guaranteedAmount
+      priceTiers: normalizePriceTiers(rule?.globalConfig || defaults, type)
     };
     const selectedChannels = rule?.channels?.length ? rule.channels : CHANNELS.map((channel) => channel.key);
     const targets = rule?.targets || [
@@ -654,34 +711,21 @@
               </div>
               <div class="form-field full policy-config-panel" id="editor-global-fields">
                 <div class="channel-policy-heading"><strong>全局规则配置</strong><span>所有已选渠道共用</span></div>
-                <div class="global-config-grid" id="recovery-price-range-fields">
-                  <div class="form-field full">
-                    <span>回收价价格段（控价前金额）<em>*</em></span>
-                    <div class="price-range-inputs">
-                      <div class="input-affix"><span>¥</span><input class="form-control" id="editor-recovery-price-min" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.recoveryPriceMin)}" aria-label="最低回收价（控价前金额）" data-global-config-field="recoveryPriceMin" /></div>
-                      <span class="range-separator">至</span>
-                      <div class="input-affix"><span>¥</span><input class="form-control" id="editor-recovery-price-max" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.recoveryPriceMax)}" aria-label="最高回收价（控价前金额）" data-global-config-field="recoveryPriceMax" /></div>
+                <div class="price-tier-section">
+                  <div class="price-tier-section-heading">
+                    <div>
+                      <strong>回收价价格档位<em>*</em></strong>
+                      <small>订单命中唯一档位后，读取该档位配置的奖励金额。</small>
                     </div>
-                    <small>包含最低价和最高价；最高价必须大于最低价。</small>
+                    <button class="button tier-add-button" type="button" data-action="add-price-tier">＋ 添加价格档位</button>
                   </div>
-                </div>
-                <div class="global-config-grid" id="guarantee-amount-fields">
-                  <label class="form-field">
-                    <span>奖励保底补齐封顶金额<em>*</em></span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" id="editor-guaranteed-amount" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.guaranteedAmount)}" aria-label="奖励保底补齐封顶金额" data-global-config-field="guaranteedAmount" /></div>
-                    <small>仅补自主控价奖励与封顶金额之间的差额。</small>
-                  </label>
+                  <div class="price-tier-list" id="price-tier-list">
+                    ${priceTierMarkup(globalConfig.priceTiers, state.editor.type)}
+                  </div>
                 </div>
                 <div class="allocation-source-note" id="guarantee-allocation-source" ${state.editor.type === "monthly" ? "hidden" : ""}>
                   <strong>补齐拆分依据</strong>
                   <span>不单独配置奖励对象和比例。订单成交后，读取该订单自主控价奖励的实际发放对象及比例，并按同一比例拆分补齐金额。</span>
-                </div>
-                <div class="global-config-grid" id="monthly-amount-fields" data-monthly-only hidden>
-                  <label class="form-field">
-                    <span>首单奖励金额<em>*</em></span>
-                    <div class="input-affix"><span>¥</span><input class="form-control" id="editor-monthly-amount" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.guaranteedAmount)}" aria-label="首单奖励金额" data-global-config-field="guaranteedAmount" /></div>
-                    <small>按店员、店长分配比例拆分。</small>
-                  </label>
                 </div>
                 <div class="config-subsection" id="reward-target-config" ${state.editor.type === "guarantee" ? "hidden" : ""}>
                   <div class="config-subsection-heading">
@@ -710,8 +754,8 @@
                 </div>
                 <div class="config-subsection preview-subsection" id="reward-calculation-preview">
                 <div class="preview-card" aria-live="polite">
-                  <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><strong id="preview-total">¥20.00</strong></div>
-                  <div class="preview-split" id="preview-split"></div>
+                  <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><small>按订单命中的价格档位计算</small></div>
+                  <div class="preview-tier-list" id="preview-tier-list"></div>
                 </div>
               </div>
               </div>
@@ -749,6 +793,7 @@
     rule.channels = selectedChannelKeys();
     rule.globalConfig = { ...state.editor.globalConfig };
     if (rule.key === "monthly") {
+      const firstTierAmount = Number(normalizePriceTiers(rule.globalConfig, rule.key)[0]?.amount || 0);
       rule.targets = ["staff", "manager"]
         .filter((targetKey) => state.editor.targets[targetKey].checked)
         .map((targetKey) => {
@@ -757,7 +802,7 @@
             key: targetKey,
             label: targetKey === "staff" ? "店员" : "店长",
             ratio,
-            amount: Math.round(Number(rule.globalConfig.guaranteedAmount) * ratio) / 100
+            amount: Math.round(firstTierAmount * ratio) / 100
           };
         });
     }
@@ -786,9 +831,13 @@
       const parameterCell = row.querySelector('[data-label="规则参数"]');
       if (parameterCell) {
         const targetSummary = (rule.targets || []).map((target) => `${target.label} ${target.ratio}%`).join(" / ");
+        const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
+        const tierSummary = tiers.length === 1
+          ? `¥${Number(tiers[0].min).toFixed(2)}–¥${Number(tiers[0].max).toFixed(2)} · 金额 ¥${Number(tiers[0].amount).toFixed(2)}`
+          : `${tiers.length} 个价格档位 · 按命中档位读取金额`;
         parameterCell.innerHTML = rule.key === "guarantee"
-          ? `<span class="parameter-stack"><strong>补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · 按自主控价实际发放比例补齐</small></span>`
-          : `<span class="parameter-stack"><strong>首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · 成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
+          ? `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 按自主控价实际发放比例补齐</small></span>`
+          : `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
       }
       const versionCell = row.querySelector('[data-label="版本"] .version-chip');
       if (versionCell) versionCell.textContent = rule.version;
@@ -807,10 +856,14 @@
     state.editor.start = start?.value ?? "";
     state.editor.end = end?.value ?? "";
     state.editor.description = description?.value ?? "";
-    document.querySelectorAll("[data-global-config-field]").forEach((input) => {
-      if (input.disabled) return;
-      state.editor.globalConfig[input.dataset.globalConfigField] = input.value;
-    });
+    state.editor.globalConfig.priceTiers = Array.from(document.querySelectorAll("[data-price-tier-row]")).map(
+      (row) => ({
+        id: row.dataset.tierId,
+        min: row.querySelector('[data-tier-field="min"]')?.value ?? "",
+        max: row.querySelector('[data-tier-field="max"]')?.value ?? "",
+        amount: row.querySelector('[data-tier-field="amount"]')?.value ?? ""
+      })
+    );
 
     document.querySelectorAll("[data-target-check]").forEach((checkbox) => {
       state.editor.targets[checkbox.dataset.targetCheck].checked = checkbox.checked;
@@ -822,35 +875,17 @@
 
   function syncRuleEditor() {
     const type = state.editor.type;
-    const recoveryPriceRangeFields = document.getElementById("recovery-price-range-fields");
-    const guaranteeFields = document.getElementById("guarantee-amount-fields");
-    const monthlyFields = document.getElementById("monthly-amount-fields");
-    if (recoveryPriceRangeFields) {
-      recoveryPriceRangeFields.hidden = false;
-      recoveryPriceRangeFields.querySelectorAll("input").forEach((input) => {
-        input.disabled = false;
-      });
-    }
-    if (guaranteeFields) {
-      guaranteeFields.hidden = type !== "guarantee";
-      guaranteeFields.querySelectorAll("input").forEach((input) => {
-        input.disabled = type !== "guarantee";
-      });
-    }
-    if (monthlyFields) {
-      monthlyFields.hidden = type !== "monthly";
-      monthlyFields.querySelectorAll("input").forEach((input) => {
-        input.disabled = type !== "monthly";
-      });
-    }
     const targetConfig = document.getElementById("reward-target-config");
     if (targetConfig) targetConfig.hidden = type !== "monthly";
     const allocationSource = document.getElementById("guarantee-allocation-source");
     if (allocationSource) allocationSource.hidden = type !== "guarantee";
     const previewSection = document.getElementById("reward-calculation-preview");
     if (previewSection) previewSection.hidden = type !== "monthly";
-    document.querySelectorAll('[data-global-config-field="guaranteedAmount"]').forEach((input) => {
-      input.value = state.editor.globalConfig.guaranteedAmount;
+    document.querySelectorAll("[data-tier-amount-label]").forEach((label) => {
+      label.innerHTML = `${priceTierAmountLabel(type)}<em>*</em>`;
+    });
+    document.querySelectorAll("[data-price-tier-row] [data-tier-field='amount']").forEach((input) => {
+      input.setAttribute("aria-label", priceTierAmountLabel(type));
     });
     document.querySelectorAll("[data-type-option]").forEach((option) => {
       const selected = option.dataset.typeOption === type;
@@ -876,40 +911,50 @@
       }
     });
 
-    const capAmount = Number(state.editor.globalConfig.guaranteedAmount || 0);
-    const amount = capAmount;
     const previewLabel = document.getElementById("preview-label");
-    const totalElement = document.getElementById("preview-total");
-    const split = document.getElementById("preview-split");
+    const previewTierList = document.getElementById("preview-tier-list");
     const ratioError = document.getElementById("ratio-error");
     const ratioTotalElement = document.getElementById("ratio-total");
 
     if (previewLabel) {
       previewLabel.textContent = "首单奖励计算预览";
     }
-    if (totalElement) totalElement.textContent = `¥${amount.toFixed(2)}`;
     if (ratioTotalElement && type === "monthly") {
       ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
       ratioTotalElement.classList.toggle("is-invalid", targets.length === 0 || Math.abs(ratioTotal - 100) > 0.001);
     }
-    if (split) {
-      const calculated = [];
-      let cents = Math.round(amount * 100);
-      if (targets.length) {
-        targets.forEach((target, index) => {
-          const rawCents = index === targets.length - 1
-            ? cents
-            : Math.round((Math.round(amount * 100) * target.ratio) / 100);
-          const next = index === targets.length - 1
-            ? cents
-            : Math.min(rawCents, cents);
-          calculated.push({ ...target, cents: next });
-          cents -= next;
-        });
-        if (calculated.length && cents !== 0) calculated[0].cents += cents;
-      }
-      split.innerHTML = calculated
-        .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
+    if (previewTierList) {
+      previewTierList.innerHTML = (state.editor.globalConfig.priceTiers || [])
+        .map((tier, tierIndex) => {
+          const amount = Number(tier.amount || 0);
+          const calculated = [];
+          let cents = Math.round(amount * 100);
+          if (targets.length) {
+            targets.forEach((target, index) => {
+              const rawCents = index === targets.length - 1
+                ? cents
+                : Math.round((Math.round(amount * 100) * target.ratio) / 100);
+              const next = index === targets.length - 1
+                ? cents
+                : Math.min(Math.max(rawCents, 0), cents);
+              calculated.push({ ...target, cents: next });
+              cents -= next;
+            });
+            if (calculated.length && cents !== 0) calculated[0].cents += cents;
+          }
+          return `
+            <div class="preview-tier-row">
+              <div class="preview-tier-heading">
+                <span>价格档位 ${tierIndex + 1} · ¥${Number(tier.min || 0).toFixed(2)}–¥${Number(tier.max || 0).toFixed(2)}</span>
+                <strong>首单 ¥${amount.toFixed(2)}</strong>
+              </div>
+              <div class="preview-split">
+                ${calculated
+                  .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
+                  .join("")}
+              </div>
+            </div>`;
+        })
         .join("");
     }
 
@@ -926,6 +971,45 @@
     }
   }
 
+  function renderPriceTierList() {
+    const list = document.getElementById("price-tier-list");
+    if (!list) return;
+    list.innerHTML = priceTierMarkup(state.editor.globalConfig.priceTiers || [], state.editor.type);
+    syncRuleEditor();
+  }
+
+  function addPriceTier() {
+    readEditorState();
+    const tiers = state.editor.globalConfig.priceTiers;
+    const lastTier = tiers[tiers.length - 1];
+    const lastMax = Number(lastTier?.max);
+    const nextMin = Number.isFinite(lastMax) && lastMax > 0 ? (lastMax + 0.01).toFixed(2) : "";
+    tiers.push({
+      id: `tier-${Date.now()}`,
+      min: nextMin,
+      max: "",
+      amount: lastTier?.amount || "20"
+    });
+    renderPriceTierList();
+    window.requestAnimationFrame(() => {
+      const rows = document.querySelectorAll("[data-price-tier-row]");
+      rows[rows.length - 1]?.querySelector('[data-tier-field="max"]')?.focus();
+    });
+    showToast("已添加价格档位，请配置回收价区间和奖励金额");
+  }
+
+  function deletePriceTier(tierId) {
+    readEditorState();
+    const tiers = state.editor.globalConfig.priceTiers;
+    if (tiers.length <= 1) {
+      showToast("至少保留一个价格档位");
+      return;
+    }
+    state.editor.globalConfig.priceTiers = tiers.filter((tier) => tier.id !== tierId);
+    renderPriceTierList();
+    showToast("价格档位已删除");
+  }
+
   function validateEditor() {
     const name = document.getElementById("editor-name")?.value.trim();
     const selectedChannels = CHANNELS.filter((channel) => state.editor.channels[channel.key]);
@@ -938,22 +1022,28 @@
 
     if (!name) return "请输入规则名称。";
     if (!selectedChannels.length) return "请至少选择一个适用渠道。";
-    const recoveryPriceMin = Number(document.querySelector('[data-global-config-field="recoveryPriceMin"]:not(:disabled)')?.value);
-    const recoveryPriceMax = Number(document.querySelector('[data-global-config-field="recoveryPriceMax"]:not(:disabled)')?.value);
-    const guaranteedAmount = Number(document.querySelector('[data-global-config-field="guaranteedAmount"]:not(:disabled)')?.value);
-    if (!Number.isFinite(recoveryPriceMin) || recoveryPriceMin <= 0) {
-      return "最低回收价必须大于 0。";
+    const priceTiers = state.editor.globalConfig.priceTiers || [];
+    if (!priceTiers.length) return "请至少保留一个价格档位。";
+    const normalizedTiers = [];
+    for (const [index, tier] of priceTiers.entries()) {
+      const min = Number(tier.min);
+      const max = Number(tier.max);
+      const amount = Number(tier.amount);
+      if (!Number.isFinite(min) || min <= 0) return `价格档位 ${index + 1} 的最低回收价必须大于 0。`;
+      if (!Number.isFinite(max) || max <= 0) return `价格档位 ${index + 1} 的最高回收价必须大于 0。`;
+      if (max <= min) return `价格档位 ${index + 1} 的最高回收价必须大于最低回收价。`;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return `价格档位 ${index + 1} 的${priceTierAmountLabel(state.editor.type)}必须大于 0。`;
+      }
+      normalizedTiers.push({ index, min, max });
     }
-    if (!Number.isFinite(recoveryPriceMax) || recoveryPriceMax <= 0) {
-      return "最高回收价必须大于 0。";
-    }
-    if (recoveryPriceMax <= recoveryPriceMin) {
-      return "最高回收价必须大于最低回收价。";
-    }
-    if (!Number.isFinite(guaranteedAmount) || guaranteedAmount <= 0) {
-      return state.editor.type === "guarantee"
-        ? "奖励保底补齐封顶金额必须大于 0。"
-        : "首单奖励金额必须大于 0。";
+    normalizedTiers.sort((left, right) => left.min - right.min);
+    for (let index = 1; index < normalizedTiers.length; index += 1) {
+      const previous = normalizedTiers[index - 1];
+      const current = normalizedTiers[index];
+      if (current.min <= previous.max) {
+        return `价格档位 ${previous.index + 1} 与价格档位 ${current.index + 1} 区间重叠，请调整后保存。`;
+      }
     }
     const channelConflict = findChannelConflict(
       selectedChannels.map((channel) => channel.key)
@@ -972,6 +1062,14 @@
     const rule = RULE_DATA[key];
     if (!rule) return;
     const config = rule.globalConfig;
+    const tiers = normalizePriceTiers(config, rule.key);
+    const tierDetailBlock = `
+      <div class="detail-inline-heading"><strong>回收价价格档位</strong><span>${tiers.length} 个档位；区间含两端且互不重叠</span></div>
+      ${tiers
+        .map(
+          (tier, index) => `<div class="detail-row"><span>价格档位 ${index + 1} · ¥${Number(tier.min).toFixed(2)}–¥${Number(tier.max).toFixed(2)}</span><strong>${rule.key === "guarantee" ? "补齐封顶" : "首单奖励"} ¥${Number(tier.amount).toFixed(2)}</strong></div>`
+        )
+        .join("")}`;
     const targetConfigBlock = rule.key === "guarantee"
       ? `<div class="detail-inline-heading"><strong>补齐拆分依据</strong><span>订单级数据，不单独配置</span></div>
          <div class="detail-row"><span>奖励对象</span><strong>读取订单自主控价实际发放对象</strong></div>
@@ -984,6 +1082,9 @@
     const targetSnapshot = rule.key === "guarantee"
       ? "allocation_source: autonomous_price_control_actual_distribution"
       : `targets: ${(rule.targets || []).map((target) => `${target.key}:${target.ratio}%`).join(", ")}`;
+    const tierSnapshot = tiers
+      .map((tier) => `${Number(tier.min).toFixed(2)}-${Number(tier.max).toFixed(2)}=${Number(tier.amount).toFixed(2)}`)
+      .join(";");
     openDrawer({
       kicker: "规则详情",
       title: rule.name,
@@ -997,13 +1098,12 @@
         <div class="detail-block">
           <h3>渠道范围与全局规则配置</h3>
           <div class="detail-row"><span>适用渠道</span><strong>${channelNames(rule.channels)}</strong></div>
+          ${tierDetailBlock}
           ${rule.key === "guarantee"
-            ? `<div class="detail-row"><span>回收价价格段（控价前金额）</span><strong>¥${Number(config.recoveryPriceMin).toFixed(2)}–¥${Number(config.recoveryPriceMax).toFixed(2)}（含两端）</strong></div>
-               <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
+            ? `<div class="detail-row"><span>补齐封顶金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
                <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 自主控价实际发放比例</strong></div>`
-            : `<div class="detail-row"><span>回收价价格段（控价前金额）</span><strong>¥${Number(config.recoveryPriceMin).toFixed(2)}–¥${Number(config.recoveryPriceMax).toFixed(2)}（含两端）</strong></div>
-               <div class="detail-row"><span>首单奖励金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
-               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格段的有效成交</strong></div>`}
+            : `<div class="detail-row"><span>首单奖励金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
+               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格档位的有效成交</strong></div>`}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
           ${targetConfigBlock}
@@ -1014,12 +1114,10 @@
           <div class="code-snapshot">rule_id: ${rule.code}-${rule.version}
 channels: ${rule.channels.join(",")}
 rule_type: ${rule.code}
-recovery_price_range_before_price_control=${Number(config.recoveryPriceMin).toFixed(2)}-${Number(config.recoveryPriceMax).toFixed(2)}
+price_tiers_before_price_control=${tierSnapshot}
 ${rule.key === "guarantee"
-  ? `guarantee_cap_amount=${Number(config.guaranteedAmount).toFixed(2)}
-formula: max(0, cap - existing_price_control_award_total) * actual_target_ratio`
-  : `monthly_first_order_amount=${Number(config.guaranteedAmount).toFixed(2)}
-formula: monthly_first_order_amount * target_ratio`}
+  ? `formula: max(0, matched_tier_cap_amount - existing_price_control_award_total) * actual_target_ratio`
+  : `formula: matched_tier_monthly_first_order_amount * target_ratio`}
 ${targetSnapshot}
 snapshot_on: order_created</div>
         </div>
@@ -1049,7 +1147,7 @@ snapshot_on: order_created</div>
           <h3>命中依据</h3>
           <div class="detail-row"><span>回收价（控价前金额）</span><strong>¥${record.recoveryPrice}</strong></div>
           <div class="detail-row"><span>适用渠道</span><strong>${record.channelLabel}</strong></div>
-          <div class="detail-row"><span>规则配置价格段</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
+          <div class="detail-row"><span>规则配置价格档位</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
           ${isGuarantee ? `
           <div class="detail-row"><span>自主控价奖励</span><strong>店员 ¥${record.baseStaffAward} + 店长 ¥${record.baseManagerAward} = ¥${existingTotal.toFixed(2)}</strong></div>
           <div class="detail-row"><span>自主控价实际发放比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
@@ -1091,13 +1189,13 @@ snapshot_on: order_created</div>
           <section class="plan-section">
             <h3>当前演示口径</h3>
             <ul>
-              <li>门店保底只配置回收价价格段和补齐封顶金额；按自主控价实际发放对象比例拆分补齐金额。</li>
-              <li>两类奖励都配置回收价价格段；每月首单同时配置首单奖励金额、奖励对象和比例。</li>
+              <li>门店保底按价格档位配置回收价区间和补齐封顶金额；按自主控价实际发放对象比例拆分补齐金额。</li>
+              <li>两类奖励都支持增删价格档位；每月首单在每个档位配置首单奖励金额，并配置奖励对象和比例。</li>
               <li>演示封顶金额为 ¥20；自主控价店员奖励 ¥8、店长奖励 ¥6，应补发 ¥6。</li>
-              <li>每月首单按成交店员统计自然月首笔命中价格段的有效成交，不按门店统计。</li>
+              <li>每月首单按成交店员统计自然月首笔命中价格档位的有效成交，不按门店统计。</li>
               <li>同一渠道全局只能出现在一条有效配置中；父渠道、子渠道和祖先渠道联动校验。</li>
               <li>演示中“到店回收”是父渠道；其子渠道继承门店保底规则，其他配置不能再次占用父渠道或该子渠道。</li>
-              <li>每月首单按成交店员统计首笔命中价格段的有效成交；未命中价格段不发放，也不消耗当月首单资格。</li>
+              <li>每月首单按成交店员统计首笔命中价格档位的有效成交；未命中任何价格档位不发放，也不消耗当月首单资格。</li>
               <li>每月首单仍配置奖励对象与比例；门店保底不单独配置对象和比例。</li>
               <li>店员、店长付款明细分别记录，来源统一为“店员现金奖励”；同人双身份正常发放。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
@@ -1115,7 +1213,7 @@ snapshot_on: order_created</div>
             <div class="plan-confirm-list">
               <div><code>R-001</code><span>门店保底改为补齐封顶金额差额</span></div>
               <div><code>R-002</code><span>同一渠道全局只允许一条有效配置，支持父子继承</span></div>
-              <div><code>R-003</code><span>月度首单按成交店员统计首笔命中价格段的有效成交</span></div>
+              <div><code>R-003</code><span>月度首单按成交店员统计首笔命中价格档位的有效成交</span></div>
               <div><code>R-004</code><span>付款来源统一为“店员现金奖励”</span></div>
               <div><code>R-005</code><span>同人双身份分别生成付款明细并正常发放</span></div>
               <div><code>R-006</code><span>发放报表支持查询与导出</span></div>
@@ -1208,6 +1306,12 @@ snapshot_on: order_created</div>
         break;
       case "edit-rule":
         buildRuleForm(RULE_DATA[trigger.dataset.rule], "copy");
+        break;
+      case "add-price-tier":
+        addPriceTier();
+        break;
+      case "delete-price-tier":
+        deletePriceTier(trigger.dataset.tierId);
         break;
       case "open-channel-picker":
         openChannelPicker();
@@ -1310,7 +1414,7 @@ snapshot_on: order_created</div>
 
   drawerBody.addEventListener("input", (event) => {
     if (!drawerBody.contains(event.target)) return;
-    if (event.target.matches("[data-editor-field], [data-target-ratio], [data-global-config-field]")) {
+    if (event.target.matches("[data-editor-field], [data-target-ratio], [data-tier-field]")) {
       readEditorState();
       syncRuleEditor();
     }
