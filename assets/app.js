@@ -472,7 +472,9 @@
     modalConfirm.disabled = checked.length === 0;
   }
 
-  function buildRuleForm(rule = null, isCopy = false) {
+  function buildRuleForm(rule = null, mode = "create") {
+    const isCopy = mode === "copy";
+    const isEdit = mode === "edit";
     const type = rule ? rule.key || rule.type : "guarantee";
     const defaults = defaultGlobalConfig();
     const globalConfig = {
@@ -490,6 +492,8 @@
     const name = rule?.name || "";
 
     state.editor = {
+      ruleKey: isEdit ? rule?.key ?? null : null,
+      mode,
       type,
       channels: CHANNELS.reduce((result, channel) => {
         result[channel.key] = selectedChannels.includes(channel.key);
@@ -508,12 +512,13 @@
       }
     };
 
-    const title = rule ? (isCopy ? "复制并创建新版本" : "编辑规则草稿") : "新建专项奖励规则";
+    const title = isCopy ? "复制并创建新版本" : isEdit ? "查看并修改规则" : "新建专项奖励规则";
     openDrawer({
-      kicker: isCopy ? "规则版本" : "规则配置",
+      kicker: isCopy ? "规则版本" : isEdit ? "当前规则配置" : "规则配置",
       title,
       body: `
         ${isCopy ? `<div class="notice-box"><span>i</span><div>已发布规则不被覆盖。保存后将生成新版本，仅影响生效后的新成交订单。</div></div>` : ""}
+        ${isEdit ? `<div class="notice-box"><span>i</span><div>可直接修改当前规则配置。保存后生成新版本，仅影响保存后的新成交订单；已成交订单继续使用原规则快照。</div></div>` : ""}
         <form id="rule-editor-form" novalidate>
           <section class="form-section">
             <div class="form-section-title"><h3>基础信息</h3><span>奖励类型保存后不可修改</span></div>
@@ -532,7 +537,7 @@
                     .map(
                       ([value, label, hint]) => `
                         <label class="radio-option ${state.editor.type === value ? "is-selected" : ""}" data-type-option="${value}">
-                          <input type="radio" name="reward-type" value="${value}" ${state.editor.type === value ? "checked" : ""} />
+                          <input type="radio" name="reward-type" value="${value}" ${state.editor.type === value ? "checked" : ""} ${isEdit ? "disabled" : ""} />
                           <strong>${label}</strong>
                           <small>${hint}</small>
                         </label>`
@@ -619,10 +624,68 @@
         </form>`,
       footer: `
         <button class="button" type="button" data-action="close-drawer">取消</button>
-        <button class="button" type="button" data-action="save-rule" data-save-mode="draft">保存草稿</button>
-        <button class="button button-primary" type="button" data-action="save-rule" data-save-mode="publish">发布规则</button>`
+        <button class="button" type="button" data-action="save-rule" data-save-mode="draft">${isEdit ? "保存修改" : "保存草稿"}</button>
+        <button class="button button-primary" type="button" data-action="save-rule" data-save-mode="publish">${isEdit ? "发布更新" : "发布规则"}</button>`
     });
     syncRuleEditor();
+  }
+
+  function incrementVersion(version) {
+    const match = String(version).match(/^(.*?)(\d+)$/);
+    return match ? `${match[1]}${Number(match[2]) + 1}` : version;
+  }
+
+  function persistEditedRule() {
+    const key = state.editor.ruleKey;
+    const rule = key ? RULE_DATA[key] : null;
+    if (!rule) return;
+
+    rule.name = state.editor.name.trim();
+    rule.channels = selectedChannelKeys();
+    rule.globalConfig = { ...state.editor.globalConfig };
+    rule.targets = ["staff", "manager"]
+      .filter((targetKey) => state.editor.targets[targetKey].checked)
+      .map((targetKey) => {
+        const ratio = Number(state.editor.targets[targetKey].ratio || 0);
+        return {
+          key: targetKey,
+          label: targetKey === "staff" ? "店员" : "店长",
+          ratio,
+          amount: Math.round(Number(rule.globalConfig.guaranteedAmount) * ratio) / 100
+        };
+      });
+    rule.start = state.editor.start;
+    rule.end = state.editor.end;
+    rule.description = state.editor.description;
+    rule.version = incrementVersion(rule.version);
+    rule.publishedAt = "2026-12-04 刚刚";
+    syncRulePresentation(key);
+  }
+
+  function syncRulePresentation(key) {
+    const rule = RULE_DATA[key];
+    if (!rule) return;
+    const row = document.querySelector(`[data-rule-row="${key}"]`);
+    if (row) {
+      row.dataset.name = rule.name;
+      const nameCell = row.querySelector('[data-label="规则名称"]');
+      if (nameCell) {
+        nameCell.innerHTML = `<strong class="table-primary">${escapeHtml(rule.name)}</strong><small>更新于刚刚</small>`;
+      }
+      const channelCell = row.querySelector('[data-label="适用渠道"]');
+      if (channelCell) {
+        channelCell.innerHTML = `<span class="parameter-stack"><strong>${rule.channels.length} 个渠道</strong><small>${escapeHtml(channelNames(rule.channels))}</small></span>`;
+      }
+      const parameterCell = row.querySelector('[data-label="规则参数"]');
+      if (parameterCell) {
+        const targetSummary = rule.targets.map((target) => `${target.label} ${target.ratio}%`).join(" / ");
+        parameterCell.innerHTML = `<span class="parameter-stack"><strong>保底 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价（控价前）≥ ¥${Number(rule.globalConfig.recoveryPrice).toFixed(2)} · ${escapeHtml(targetSummary)}</small></span>`;
+      }
+      const versionCell = row.querySelector('[data-label="版本"] .version-chip');
+      if (versionCell) versionCell.textContent = rule.version;
+    }
+    const summaryVersion = document.querySelector(`[data-rule-summary="${key}"] strong`);
+    if (summaryVersion) summaryVersion.textContent = `已发布 · ${rule.version}`;
   }
 
   function readEditorState() {
@@ -940,8 +1003,11 @@ snapshot_on: order_created</div>
       case "view-rule":
         openRuleDetail(trigger.dataset.rule);
         break;
+      case "edit-current-rule":
+        buildRuleForm(RULE_DATA[trigger.dataset.rule], "edit");
+        break;
       case "edit-rule":
-        buildRuleForm(RULE_DATA[trigger.dataset.rule], true);
+        buildRuleForm(RULE_DATA[trigger.dataset.rule], "copy");
         break;
       case "open-channel-picker":
         openChannelPicker();
@@ -957,12 +1023,6 @@ snapshot_on: order_created</div>
         break;
       case "close-modal":
         closeModal();
-        break;
-      case "reset-rule-filter":
-        document.getElementById("rule-search").value = "";
-        document.getElementById("rule-type-filter").value = "";
-        document.getElementById("rule-status-filter").value = "";
-        filterRules();
         break;
       case "reset-record-filter":
         document.getElementById("record-search").value = "";
@@ -981,20 +1041,25 @@ snapshot_on: order_created</div>
           return;
         }
         const publish = trigger.dataset.saveMode === "publish";
+        const editing = state.editor.mode === "edit" && state.editor.ruleKey;
         if (publish) {
           openModal({
-            title: "确认发布规则",
-            description: "发布后规则将按生效时间参与新成交订单判断。已成交订单不会重新计算。",
-            confirmLabel: "确认发布",
+            title: editing ? "确认发布更新" : "确认发布规则",
+            description: editing
+              ? "更新后将生成新版本，只影响保存后的新成交订单；已成交订单继续使用原规则快照。"
+              : "发布后规则将按生效时间参与新成交订单判断。已成交订单不会重新计算。",
+            confirmLabel: editing ? "确认更新" : "确认发布",
             onConfirm: () => {
+              if (editing) persistEditedRule();
               closeModal();
               closeDrawer();
-              showToast("规则已发布，新成交订单将按新版本判断");
+              showToast(editing ? "规则配置已更新并发布" : "规则已发布，新成交订单将按新版本判断");
             }
           });
         } else {
+          if (editing) persistEditedRule();
           closeDrawer();
-          showToast("草稿已保存");
+          showToast(editing ? "规则配置已保存" : "草稿已保存");
         }
         break;
       }

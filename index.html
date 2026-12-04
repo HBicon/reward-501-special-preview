@@ -10,7 +10,7 @@
     />
     <title>专项奖励配置｜渠道范围与全局规则</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./assets/app.css?v=20261204-global-config" />
+    <link rel="stylesheet" href="./assets/app.css?v=20261204-rule-edit" />
     <link rel="stylesheet" href="./assets/admin-shell.css" />
   </head>
   <body class="admin-body">
@@ -283,12 +283,12 @@
             </div>
 
             <div class="rule-summary-grid">
-              <article class="summary-strip">
+              <article class="summary-strip" data-rule-summary="guarantee">
                 <span class="summary-strip-icon teal" aria-hidden="true">保</span>
                 <div><small>门店保底服务费</small><strong>已发布 · v1.5</strong></div>
                 <span class="status-pill success"><i></i>生效中</span>
               </article>
-              <article class="summary-strip">
+              <article class="summary-strip" data-rule-summary="monthly">
                 <span class="summary-strip-icon blue" aria-hidden="true">首</span>
                 <div><small>每月首单破冰激励</small><strong>已发布 · v1.4</strong></div>
                 <span class="status-pill success"><i></i>生效中</span>
@@ -330,7 +330,6 @@
                     <option value="stopped">已停用</option>
                   </select>
                 </label>
-                <button class="button filter-reset" type="button" data-action="reset-rule-filter">重置</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table" id="rule-table">
@@ -355,7 +354,7 @@
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
                       <td data-label="版本"><span class="version-chip">v1.5</span></td>
-                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="guarantee">查看</button><button class="row-link" data-action="edit-rule" data-rule="guarantee">复制新版本</button></div></td>
+                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="edit-current-rule" data-rule="guarantee">查看</button><button class="row-link" data-action="edit-rule" data-rule="guarantee">复制新版本</button></div></td>
                     </tr>
                     <tr data-rule-row="monthly" data-state="published" data-name="每月首单破冰激励 P0">
                       <td data-label="规则名称"><strong class="table-primary">每月首单破冰激励 P0</strong><small>更新于 12月 4日 17:02</small></td>
@@ -365,7 +364,7 @@
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
                       <td data-label="版本"><span class="version-chip">v1.4</span></td>
-                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="monthly">查看</button><button class="row-link" data-action="edit-rule" data-rule="monthly">复制新版本</button></div></td>
+                      <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="edit-current-rule" data-rule="monthly">查看</button><button class="row-link" data-action="edit-rule" data-rule="monthly">复制新版本</button></div></td>
                     </tr>
                   </tbody>
                 </table>
@@ -553,6 +552,6 @@
     <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="./assets/admin-shell.js"></script>
-    <script src="./assets/app.js?v=20261204-global-config"></script>
+    <script src="./assets/app.js?v=20261204-rule-edit"></script>
   </body>
 </html>
