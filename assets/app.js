@@ -704,7 +704,7 @@
                 </div>
                 <div class="ratio-error" id="ratio-error" hidden></div>
                 </div>
-                <div class="config-subsection preview-subsection" id="reward-calculation-preview" ${state.editor.type === "guarantee" ? "hidden" : ""}>
+                <div class="config-subsection preview-subsection" id="reward-calculation-preview">
                 <div class="preview-card" aria-live="polite">
                   <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><strong id="preview-total">¥20.00</strong></div>
                   <div class="preview-split" id="preview-split"></div>
