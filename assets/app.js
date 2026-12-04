@@ -51,9 +51,11 @@
       short: "首单",
       code: "MONTHLY_FIRST_ORDER",
       status: "已发布",
-      version: "v1.4",
+      version: "v1.5",
       channels: ["door"],
       globalConfig: {
+        recoveryPriceMin: "501",
+        recoveryPriceMax: "6000",
         guaranteedAmount: "20"
       },
       targets: [
@@ -62,8 +64,8 @@
       ],
       start: "2026-10-18T17:00",
       end: "",
-      description: "成交店员每自然月首笔有效成交，按配置奖励金额和对象比例发放。",
-      condition: "渠道匹配，且为该成交店员本自然月首笔有效成交",
+      description: "订单命中回收价价格段后，成交店员每自然月首笔有效成交按配置金额和对象比例发放。",
+      condition: "渠道匹配、回收价位于配置价格段，且为该成交店员本自然月首笔命中价格段的有效成交",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:02"
@@ -113,7 +115,7 @@
       staff: "周言",
       manager: "刘畅",
       recoveryPrice: "3820.00",
-      configuredRecoveryPriceRange: "—",
+      configuredRecoveryPriceRange: "501.00–6000.00",
       amount: "20.00",
       staffAmount: "14.00",
       managerAmount: "6.00",
@@ -170,7 +172,7 @@
       staff: "唐可",
       manager: "邵宁",
       recoveryPrice: "1450.00",
-      configuredRecoveryPriceRange: "—",
+      configuredRecoveryPriceRange: "501.00–6000.00",
       amount: "20.00",
       staffAmount: "14.00",
       managerAmount: "6.00",
@@ -473,10 +475,10 @@
   }
 
   function ruleChannelSummary(rule) {
-    if (rule.key === "guarantee") {
-      return `回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} / 补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`;
-    }
-    return `首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`;
+    const priceRange = `回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)}`;
+    return rule.key === "guarantee"
+      ? `${priceRange} / 补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`
+      : `${priceRange} / 首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}`;
   }
 
   function defaultGlobalConfig() {
@@ -652,7 +654,7 @@
               </div>
               <div class="form-field full policy-config-panel" id="editor-global-fields">
                 <div class="channel-policy-heading"><strong>全局规则配置</strong><span>所有已选渠道共用</span></div>
-                <div class="global-config-grid" id="guarantee-amount-fields" data-guarantee-only>
+                <div class="global-config-grid" id="recovery-price-range-fields">
                   <div class="form-field full">
                     <span>回收价价格段（控价前金额）<em>*</em></span>
                     <div class="price-range-inputs">
@@ -662,6 +664,8 @@
                     </div>
                     <small>包含最低价和最高价；最高价必须大于最低价。</small>
                   </div>
+                </div>
+                <div class="global-config-grid" id="guarantee-amount-fields">
                   <label class="form-field">
                     <span>奖励保底补齐封顶金额<em>*</em></span>
                     <div class="input-affix"><span>¥</span><input class="form-control" id="editor-guaranteed-amount" type="number" min="0.01" step="0.01" value="${escapeHtml(globalConfig.guaranteedAmount)}" aria-label="奖励保底补齐封顶金额" data-global-config-field="guaranteedAmount" /></div>
@@ -784,7 +788,7 @@
         const targetSummary = (rule.targets || []).map((target) => `${target.label} ${target.ratio}%`).join(" / ");
         parameterCell.innerHTML = rule.key === "guarantee"
           ? `<span class="parameter-stack"><strong>补齐封顶 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · 按自主控价实际发放比例补齐</small></span>`
-          : `<span class="parameter-stack"><strong>首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
+          : `<span class="parameter-stack"><strong>首单奖励 ¥${Number(rule.globalConfig.guaranteedAmount).toFixed(2)}</strong><small>回收价段 ¥${Number(rule.globalConfig.recoveryPriceMin).toFixed(2)}–¥${Number(rule.globalConfig.recoveryPriceMax).toFixed(2)} · 成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
       }
       const versionCell = row.querySelector('[data-label="版本"] .version-chip');
       if (versionCell) versionCell.textContent = rule.version;
@@ -818,8 +822,15 @@
 
   function syncRuleEditor() {
     const type = state.editor.type;
+    const recoveryPriceRangeFields = document.getElementById("recovery-price-range-fields");
     const guaranteeFields = document.getElementById("guarantee-amount-fields");
     const monthlyFields = document.getElementById("monthly-amount-fields");
+    if (recoveryPriceRangeFields) {
+      recoveryPriceRangeFields.hidden = false;
+      recoveryPriceRangeFields.querySelectorAll("input").forEach((input) => {
+        input.disabled = false;
+      });
+    }
     if (guaranteeFields) {
       guaranteeFields.hidden = type !== "guarantee";
       guaranteeFields.querySelectorAll("input").forEach((input) => {
@@ -930,13 +941,13 @@
     const recoveryPriceMin = Number(document.querySelector('[data-global-config-field="recoveryPriceMin"]:not(:disabled)')?.value);
     const recoveryPriceMax = Number(document.querySelector('[data-global-config-field="recoveryPriceMax"]:not(:disabled)')?.value);
     const guaranteedAmount = Number(document.querySelector('[data-global-config-field="guaranteedAmount"]:not(:disabled)')?.value);
-    if (state.editor.type === "guarantee" && (!Number.isFinite(recoveryPriceMin) || recoveryPriceMin <= 0)) {
+    if (!Number.isFinite(recoveryPriceMin) || recoveryPriceMin <= 0) {
       return "最低回收价必须大于 0。";
     }
-    if (state.editor.type === "guarantee" && (!Number.isFinite(recoveryPriceMax) || recoveryPriceMax <= 0)) {
+    if (!Number.isFinite(recoveryPriceMax) || recoveryPriceMax <= 0) {
       return "最高回收价必须大于 0。";
     }
-    if (state.editor.type === "guarantee" && recoveryPriceMax <= recoveryPriceMin) {
+    if (recoveryPriceMax <= recoveryPriceMin) {
       return "最高回收价必须大于最低回收价。";
     }
     if (!Number.isFinite(guaranteedAmount) || guaranteedAmount <= 0) {
@@ -990,8 +1001,9 @@
             ? `<div class="detail-row"><span>回收价价格段（控价前金额）</span><strong>¥${Number(config.recoveryPriceMin).toFixed(2)}–¥${Number(config.recoveryPriceMax).toFixed(2)}（含两端）</strong></div>
                <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
                <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 自主控价实际发放比例</strong></div>`
-            : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
-               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔有效成交</strong></div>`}
+            : `<div class="detail-row"><span>回收价价格段（控价前金额）</span><strong>¥${Number(config.recoveryPriceMin).toFixed(2)}–¥${Number(config.recoveryPriceMax).toFixed(2)}（含两端）</strong></div>
+               <div class="detail-row"><span>首单奖励金额</span><strong>¥${Number(config.guaranteedAmount).toFixed(2)}</strong></div>
+               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格段的有效成交</strong></div>`}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
           ${targetConfigBlock}
@@ -1002,9 +1014,9 @@
           <div class="code-snapshot">rule_id: ${rule.code}-${rule.version}
 channels: ${rule.channels.join(",")}
 rule_type: ${rule.code}
+recovery_price_range_before_price_control=${Number(config.recoveryPriceMin).toFixed(2)}-${Number(config.recoveryPriceMax).toFixed(2)}
 ${rule.key === "guarantee"
-  ? `recovery_price_range_before_price_control=${Number(config.recoveryPriceMin).toFixed(2)}-${Number(config.recoveryPriceMax).toFixed(2)}
-guarantee_cap_amount=${Number(config.guaranteedAmount).toFixed(2)}
+  ? `guarantee_cap_amount=${Number(config.guaranteedAmount).toFixed(2)}
 formula: max(0, cap - existing_price_control_award_total) * actual_target_ratio`
   : `monthly_first_order_amount=${Number(config.guaranteedAmount).toFixed(2)}
 formula: monthly_first_order_amount * target_ratio`}
@@ -1037,7 +1049,8 @@ snapshot_on: order_created</div>
           <h3>命中依据</h3>
           <div class="detail-row"><span>回收价（控价前金额）</span><strong>¥${record.recoveryPrice}</strong></div>
           <div class="detail-row"><span>适用渠道</span><strong>${record.channelLabel}</strong></div>
-          ${isGuarantee ? `<div class="detail-row"><span>规则配置价格段</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
+          <div class="detail-row"><span>规则配置价格段</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
+          ${isGuarantee ? `
           <div class="detail-row"><span>自主控价奖励</span><strong>店员 ¥${record.baseStaffAward} + 店长 ¥${record.baseManagerAward} = ¥${existingTotal.toFixed(2)}</strong></div>
           <div class="detail-row"><span>自主控价实际发放比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
           <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${record.capAmount}</strong></div>
@@ -1079,10 +1092,12 @@ snapshot_on: order_created</div>
             <h3>当前演示口径</h3>
             <ul>
               <li>门店保底只配置回收价价格段和补齐封顶金额；按自主控价实际发放对象比例拆分补齐金额。</li>
+              <li>两类奖励都配置回收价价格段；每月首单同时配置首单奖励金额、奖励对象和比例。</li>
               <li>演示封顶金额为 ¥20；自主控价店员奖励 ¥8、店长奖励 ¥6，应补发 ¥6。</li>
-              <li>每月首单按成交店员统计自然月首笔有效成交，不按门店统计。</li>
+              <li>每月首单按成交店员统计自然月首笔命中价格段的有效成交，不按门店统计。</li>
               <li>同一渠道全局只能出现在一条有效配置中；父渠道、子渠道和祖先渠道联动校验。</li>
               <li>演示中“到店回收”是父渠道；其子渠道继承门店保底规则，其他配置不能再次占用父渠道或该子渠道。</li>
+              <li>每月首单按成交店员统计首笔命中价格段的有效成交；未命中价格段不发放，也不消耗当月首单资格。</li>
               <li>每月首单仍配置奖励对象与比例；门店保底不单独配置对象和比例。</li>
               <li>店员、店长付款明细分别记录，来源统一为“店员现金奖励”；同人双身份正常发放。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
@@ -1100,7 +1115,7 @@ snapshot_on: order_created</div>
             <div class="plan-confirm-list">
               <div><code>R-001</code><span>门店保底改为补齐封顶金额差额</span></div>
               <div><code>R-002</code><span>同一渠道全局只允许一条有效配置，支持父子继承</span></div>
-              <div><code>R-003</code><span>月度首单按成交店员自然月首笔有效成交</span></div>
+              <div><code>R-003</code><span>月度首单按成交店员统计首笔命中价格段的有效成交</span></div>
               <div><code>R-004</code><span>付款来源统一为“店员现金奖励”</span></div>
               <div><code>R-005</code><span>同人双身份分别生成付款明细并正常发放</span></div>
               <div><code>R-006</code><span>发放报表支持查询与导出</span></div>
