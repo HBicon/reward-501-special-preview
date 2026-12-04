@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#0f766e" />
     <meta
       name="description"
-      content="渠道化专项奖励 P0 交互原型，演示弹窗选择渠道、分渠道规则配置、奖励对象、分配比例和发放记录。"
+      content="专项奖励 P0 交互原型，演示弹窗选择渠道范围、全局规则配置、奖励对象、分配比例和发放记录。"
     />
-    <title>专项奖励配置｜渠道化奖励规则</title>
+    <title>专项奖励配置｜渠道范围与全局规则</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./assets/app.css?v=20261204-channel-picker" />
+    <link rel="stylesheet" href="./assets/app.css?v=20261204-global-config" />
     <link rel="stylesheet" href="./assets/admin-shell.css" />
   </head>
   <body class="admin-body">
@@ -86,7 +86,7 @@
         </nav>
 
         <div class="admin-sider-footer">
-          <div class="admin-sider-status"><span>规则版本</span><strong>v1.4</strong></div>
+          <div class="admin-sider-status"><span>规则版本</span><strong>v1.5</strong></div>
           <div class="admin-sider-status"><span>运行状态</span><strong><i aria-hidden="true"></i>静态演示</strong></div>
         </div>
       </aside>
@@ -126,7 +126,7 @@
               <div>
                 <div class="eyebrow">REWARD OPERATIONS</div>
                 <h1 id="overview-title">专项奖励总览</h1>
-                <p>统一管理门店保底服务费与每月首单破冰激励，通过弹窗选择渠道并分别配置门槛和固定金额。</p>
+                <p>统一管理门店保底服务费与每月首单破冰激励，通过弹窗选择渠道范围，所有已选渠道共用一组全局规则。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="export-records">
@@ -164,11 +164,12 @@
               </div>
               <div class="policy-copy">
                 <strong id="policy-title">当前口径</strong>
-                <span>弹窗选择渠道 · 每个渠道独立执行一组规则 · 店员 70% / 店长 30%</span>
+                <span>弹窗选择渠道 · 所有已选渠道共用一组全局规则 · 店员 70% / 店长 30%</span>
               </div>
               <div class="policy-badges">
-                <span>固定金额</span>
-                <span>按渠道配置</span>
+                <span>全局配置</span>
+                <span>回收价</span>
+                <span>保底发放金额</span>
                 <span>两项可叠加</span>
               </div>
               <button class="text-button" type="button" data-action="open-plan">查看评审口径 <span aria-hidden="true">→</span></button>
@@ -178,8 +179,8 @@
               <section class="content-card feature-section" aria-labelledby="feature-title">
                 <div class="section-heading">
                   <div>
-                    <h2 id="feature-title">渠道化专项奖励</h2>
-                    <p>弹窗选择适用渠道；每个渠道单独配置门槛与固定金额，订单成交时锁定渠道规则、版本和人员快照。</p>
+                    <h2 id="feature-title">渠道范围与全局奖励</h2>
+                    <p>弹窗选择适用渠道；所有已选渠道共用回收价（控价前金额）和奖励保底发放金额，订单成交时锁定规则版本和人员快照。</p>
                   </div>
                   <span class="soft-tag">P0 范围</span>
                 </div>
@@ -192,10 +193,10 @@
                       </span>
                       <span class="reward-index">01</span>
                     </div>
-                    <div class="reward-amount"><small>按渠道固定</small>¥15–¥30</div>
+                    <div class="reward-amount"><small>全局保底发放</small>¥20</div>
                     <h3>门店保底服务费</h3>
                     <div class="split-pill"><span>店员 70%</span><i aria-hidden="true">+</i><span>店长 30%</span></div>
-                    <p>按订单所属渠道匹配成交门槛与保底触发值，命中后按渠道固定金额和人员比例发放。</p>
+                    <p>订单所属渠道在适用范围内，且回收价（控价前金额）达到全局配置时，按保底金额和人员比例发放。</p>
                     <div class="reward-card-footer">
                       <span class="status-pill success"><i></i>已发布</span>
                       <button class="text-button" type="button" data-action="view-rule" data-rule="guarantee">查看规则</button>
@@ -209,10 +210,10 @@
                       </span>
                       <span class="reward-index">02</span>
                     </div>
-                    <div class="reward-amount"><small>统一固定奖励</small>¥20</div>
+                    <div class="reward-amount"><small>全局保底发放</small>¥20</div>
                     <h3>每月首单破冰激励</h3>
                     <div class="split-pill"><span>店员 70%</span><i aria-hidden="true">+</i><span>店长 30%</span></div>
-                    <p>每个已选渠道分别配置门槛和固定金额；每自然月该门店第 1 笔有效成交额外奖励。</p>
+                    <p>所有已选渠道共用全局回收价和保底发放金额；每自然月该门店第 1 笔达到配置回收价的有效成交额外奖励。</p>
                     <div class="reward-card-footer">
                       <span class="status-pill success"><i></i>已发布</span>
                       <button class="text-button" type="button" data-action="view-rule" data-rule="monthly">查看规则</button>
@@ -261,7 +262,7 @@
                   <tbody>
                     <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-001">SC-20261204-0936</button></td><td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td><td data-label="渠道">到店回收</td><td data-label="门店">星河路店</td><td data-label="回收价" class="amount-cell">¥5,180.00</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 14:32</td></tr>
                     <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-002">SC-20261204-0881</button></td><td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td><td data-label="渠道">上门回收</td><td data-label="门店">云栖店</td><td data-label="回收价" class="amount-cell">¥3,820.00</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 13:48</td></tr>
-                    <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-003">SC-20261204-0752</button></td><td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td><td data-label="渠道">邮寄回收</td><td data-label="门店">江湾店</td><td data-label="回收价" class="amount-cell">¥860.00</td><td data-label="奖励金额" class="amount-cell">¥15.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 11:20</td></tr>
+                    <tr><td data-label="订单号"><button class="table-link" data-action="view-record" data-record="R-20261204-003">SC-20261204-0752</button></td><td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td><td data-label="渠道">邮寄回收</td><td data-label="门店">江湾店</td><td data-label="回收价" class="amount-cell">¥860.00</td><td data-label="奖励金额" class="amount-cell">¥20.00</td><td data-label="发放状态"><span class="status-pill success"><i></i>已发放</span></td><td data-label="成交时间">今天 11:20</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -273,7 +274,7 @@
               <div>
                 <div class="eyebrow">RULE CONFIGURATION</div>
                 <h1 id="rules-title">奖励规则</h1>
-                <p>弹窗选择适用渠道，并分别配置成交门槛、固定金额、奖励对象和分配比例；发布后的规则只影响新成交订单。</p>
+                <p>弹窗选择适用渠道，并配置回收价（控价前金额）和奖励保底发放金额；全局配置在已选渠道间共用，发布后的规则只影响新成交订单。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="open-plan">查看规则口径</button>
@@ -284,12 +285,12 @@
             <div class="rule-summary-grid">
               <article class="summary-strip">
                 <span class="summary-strip-icon teal" aria-hidden="true">保</span>
-                <div><small>门店保底服务费</small><strong>已发布 · v1.4</strong></div>
+                <div><small>门店保底服务费</small><strong>已发布 · v1.5</strong></div>
                 <span class="status-pill success"><i></i>生效中</span>
               </article>
               <article class="summary-strip">
                 <span class="summary-strip-icon blue" aria-hidden="true">首</span>
-                <div><small>每月首单破冰激励</small><strong>已发布 · v1.3</strong></div>
+                <div><small>每月首单破冰激励</small><strong>已发布 · v1.4</strong></div>
                 <span class="status-pill success"><i></i>生效中</span>
               </article>
               <article class="summary-strip summary-strip--action" data-action="new-rule" tabindex="0" role="button">
@@ -350,20 +351,20 @@
                       <td data-label="规则名称"><strong class="table-primary">门店保底服务费 P0</strong><small>更新于 12月 4日 17:06</small></td>
                       <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
                       <td data-label="适用渠道"><span class="parameter-stack"><strong>3 个渠道</strong><small>到店 / 上门 / 邮寄</small></span></td>
-                      <td data-label="规则参数"><span class="parameter-stack"><strong>固定 ¥15–¥30</strong><small>到店 ≥¥501 / 上门 ≥¥699 / 邮寄 ≥¥399 · 店员 70% / 店长 30%</small></span></td>
+                      <td data-label="规则参数"><span class="parameter-stack"><strong>保底 ¥20.00</strong><small>回收价（控价前）≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
-                      <td data-label="版本"><span class="version-chip">v1.4</span></td>
+                      <td data-label="版本"><span class="version-chip">v1.5</span></td>
                       <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="guarantee">查看</button><button class="row-link" data-action="edit-rule" data-rule="guarantee">复制新版本</button></div></td>
                     </tr>
                     <tr data-rule-row="monthly" data-state="published" data-name="每月首单破冰激励 P0">
                       <td data-label="规则名称"><strong class="table-primary">每月首单破冰激励 P0</strong><small>更新于 12月 4日 17:02</small></td>
                       <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
                       <td data-label="适用渠道"><span class="parameter-stack"><strong>3 个渠道</strong><small>到店 / 上门 / 邮寄</small></span></td>
-                      <td data-label="规则参数"><span class="parameter-stack"><strong>固定 ¥20.00</strong><small>每渠道门槛 ≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
+                      <td data-label="规则参数"><span class="parameter-stack"><strong>保底 ¥20.00</strong><small>回收价（控价前）≥ ¥501 · 店员 70% / 店长 30%</small></span></td>
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
-                      <td data-label="版本"><span class="version-chip">v1.3</span></td>
+                      <td data-label="版本"><span class="version-chip">v1.4</span></td>
                       <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="view-rule" data-rule="monthly">查看</button><button class="row-link" data-action="edit-rule" data-rule="monthly">复制新版本</button></div></td>
                     </tr>
                   </tbody>
@@ -382,7 +383,7 @@
               <div>
                 <div class="eyebrow">ISSUANCE TRACKING</div>
                 <h1 id="records-title">发放记录</h1>
-                <p>核对每笔订单的渠道、回收价、奖励对象、比例金额和发放结果。</p>
+                <p>核对每笔订单的渠道、回收价（控价前金额）、奖励对象、比例金额和发放结果。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="export-records">导出记录</button>
@@ -393,7 +394,7 @@
               <div><span>今日生成</span><strong>86</strong><small>笔奖励</small></div>
               <div><span>今日已发放</span><strong>86</strong><small class="positive">全部完成</small></div>
               <div><span>覆盖渠道</span><strong>3</strong><small>到店 / 上门 / 邮寄</small></div>
-              <div><span>今日奖励金额</span><strong>¥1,720</strong><small>固定金额合计</small></div>
+              <div><span>今日奖励金额</span><strong>¥1,720</strong><small>保底发放金额合计</small></div>
             </div>
 
             <section class="content-card" aria-labelledby="records-table-title">
@@ -436,7 +437,7 @@
                       <th>奖励类型</th>
                       <th>渠道</th>
                       <th>门店 / 对象</th>
-                      <th>回收价</th>
+                      <th>回收价（控价前金额）</th>
                       <th>分配明细</th>
                       <th>状态</th>
                       <th>成交时间</th>
@@ -445,56 +446,56 @@
                   </thead>
                   <tbody>
                     <tr data-record-row="R-20261204-001" data-type="guarantee" data-channel="store" data-search="sc-20261204-0936 星河路店 林晓 陈锋 到店回收">
-                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0936</strong><small>RW-1204-00936 · 规则 v1.4</small></td>
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0936</strong><small>RW-1204-00936 · 规则 v1.5</small></td>
                       <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
                       <td data-label="渠道">到店回收</td>
                       <td data-label="门店 / 对象"><strong class="table-primary">星河路店</strong><small>林晓 / 陈锋</small></td>
-                      <td data-label="回收价" class="amount-cell">¥5,180.00</td>
-                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>门槛 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="回收价（控价前金额）" class="amount-cell">¥5,180.00</td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>配置回收价 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
                       <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
                       <td data-label="成交时间">今天 14:32</td>
                       <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-001">详情</button></td>
                     </tr>
                     <tr data-record-row="R-20261204-002" data-type="monthly" data-channel="door" data-search="sc-20261204-0881 云栖店 周言 刘畅 上门回收">
-                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0881</strong><small>RW-1204-00881 · 规则 v1.3</small></td>
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0881</strong><small>RW-1204-00881 · 规则 v1.4</small></td>
                       <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
                       <td data-label="渠道">上门回收</td>
                       <td data-label="门店 / 对象"><strong class="table-primary">云栖店</strong><small>周言 / 刘畅</small></td>
-                      <td data-label="回收价" class="amount-cell">¥3,820.00</td>
-                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>门槛 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="回收价（控价前金额）" class="amount-cell">¥3,820.00</td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>配置回收价 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
                       <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
                       <td data-label="成交时间">今天 13:48</td>
                       <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-002">详情</button></td>
                     </tr>
                     <tr data-record-row="R-20261204-003" data-type="guarantee" data-channel="mail" data-search="sc-20261204-0752 江湾店 吴桐 沈舟 邮寄回收">
-                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0752</strong><small>RW-1204-00752 · 规则 v1.4</small></td>
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0752</strong><small>RW-1204-00752 · 规则 v1.5</small></td>
                       <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
                       <td data-label="渠道">邮寄回收</td>
                       <td data-label="门店 / 对象"><strong class="table-primary">江湾店</strong><small>吴桐 / 沈舟</small></td>
-                      <td data-label="回收价" class="amount-cell">¥860.00</td>
-                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥15.00</strong><small>门槛 ¥399 · 店员 ¥10.50 + 店长 ¥4.50</small></span></td>
+                      <td data-label="回收价（控价前金额）" class="amount-cell">¥860.00</td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>配置回收价 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
                       <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
                       <td data-label="成交时间">今天 11:20</td>
                       <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-003">详情</button></td>
                     </tr>
                     <tr data-record-row="R-20261204-004" data-type="monthly" data-channel="door" data-search="sc-20261204-0618 西岸店 唐可 邵宁 上门回收">
-                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0618</strong><small>RW-1204-00618 · 规则 v1.3</small></td>
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261204-0618</strong><small>RW-1204-00618 · 规则 v1.4</small></td>
                       <td data-label="奖励类型"><span class="type-mark monthly">首单</span>每月首单激励</td>
                       <td data-label="渠道">上门回收</td>
                       <td data-label="门店 / 对象"><strong class="table-primary">西岸店</strong><small>唐可 / 邵宁</small></td>
-                      <td data-label="回收价" class="amount-cell">¥1,450.00</td>
-                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>门槛 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="回收价（控价前金额）" class="amount-cell">¥1,450.00</td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>配置回收价 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
                       <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
                       <td data-label="成交时间">今天 10:16</td>
                       <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-004">详情</button></td>
                     </tr>
                     <tr data-record-row="R-20261204-005" data-type="guarantee" data-channel="store" data-search="sc-20261203-9822 临港店 顾安 宋予 到店回收">
-                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261203-9822</strong><small>RW-1203-09822 · 规则 v1.4</small></td>
+                      <td data-label="奖励流水 / 订单"><strong class="table-primary">SC-20261203-9822</strong><small>RW-1203-09822 · 规则 v1.5</small></td>
                       <td data-label="奖励类型"><span class="type-mark guarantee">保底</span>门店保底服务费</td>
                       <td data-label="渠道">到店回收</td>
                       <td data-label="门店 / 对象"><strong class="table-primary">临港店</strong><small>顾安 / 宋予</small></td>
-                      <td data-label="回收价" class="amount-cell">¥980.00</td>
-                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>门槛 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
+                      <td data-label="回收价（控价前金额）" class="amount-cell">¥980.00</td>
+                      <td data-label="分配明细"><span class="parameter-stack"><strong>¥20.00</strong><small>配置回收价 ¥501 · 店员 ¥14 + 店长 ¥6</small></span></td>
                       <td data-label="状态"><span class="status-pill success record-status"><i></i>已发放</span></td>
                       <td data-label="成交时间">昨天 18:40</td>
                       <td data-label="操作"><button class="row-link" data-action="view-record" data-record="R-20261204-005">详情</button></td>
@@ -552,6 +553,6 @@
     <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="./assets/admin-shell.js"></script>
-    <script src="./assets/app.js?v=20261204-channel-picker"></script>
+    <script src="./assets/app.js?v=20261204-global-config"></script>
   </body>
 </html>
