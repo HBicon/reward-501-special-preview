@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="description" content="501 元以上专项奖励配置简洁产品文档。" />
+    <title>501 元以上专项奖励配置｜产品文档</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17212b;
+        --muted: #66717d;
+        --line: #dbe2e8;
+        --soft: #f4f7f9;
+        --brand: #0f766e;
+        --brand-soft: #e7f5f1;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #eef2f4;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        line-height: 1.7;
+      }
+      a { color: var(--brand); }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 56px;
+        padding: 0 24px;
+        background: rgba(255,255,255,.94);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+      .brand { font-weight: 750; letter-spacing: .02em; }
+      .top-actions { display: flex; gap: 8px; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 0 12px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .button-primary { color: #fff; background: var(--brand); border-color: var(--brand); }
+      .layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 820px);
+        gap: 24px;
+        max-width: 1120px;
+        margin: 24px auto 60px;
+        padding: 0 24px;
+      }
+      .toc {
+        position: sticky;
+        top: 80px;
+        align-self: start;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .toc strong { display: block; margin-bottom: 8px; font-size: 13px; }
+      .toc a {
+        display: block;
+        padding: 5px 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-decoration: none;
+      }
+      .toc a:hover { color: var(--brand); }
+      .paper {
+        padding: 42px 48px 52px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 12px 34px rgba(23, 33, 43, .06);
+      }
+      .kicker { color: var(--brand); font-size: 12px; font-weight: 750; letter-spacing: .1em; }
+      h1 { margin: 8px 0 10px; font-size: 32px; line-height: 1.3; }
+      h2 { margin: 38px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 21px; }
+      h3 { margin: 24px 0 8px; font-size: 16px; }
+      p { margin: 9px 0; }
+      ol, ul { margin: 8px 0; padding-left: 23px; }
+      li { margin: 5px 0; }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 20px 0 26px;
+      }
+      .meta div { padding: 12px; background: var(--soft); border-radius: 8px; }
+      .meta span { display: block; color: var(--muted); font-size: 11px; }
+      .meta strong { display: block; margin-top: 2px; font-size: 13px; }
+      table { width: 100%; margin: 12px 0 18px; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 9px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { color: #fff; background: #244b67; }
+      tbody tr:nth-child(even) { background: #f7fafb; }
+      code {
+        padding: 2px 5px;
+        color: #0d5f59;
+        background: var(--brand-soft);
+        border-radius: 4px;
+        font-family: "SFMono-Regular", Consolas, monospace;
+      }
+      .formula {
+        margin: 12px 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        color: #e8f6f2;
+        background: #183b4e;
+        border-radius: 8px;
+        font: 12px/1.9 "SFMono-Regular", Consolas, monospace;
+        white-space: pre-wrap;
+      }
+      .note {
+        margin: 12px 0;
+        padding: 12px 14px;
+        color: #38505d;
+        background: var(--brand-soft);
+        border-left: 3px solid var(--brand);
+      }
+      .status {
+        display: inline-flex;
+        padding: 2px 7px;
+        color: #0d5f59;
+        background: #def3ec;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .footer { margin-top: 42px; color: var(--muted); font-size: 12px; }
+      @media (max-width: 820px) {
+        .layout { grid-template-columns: 1fr; padding: 0 12px; }
+        .toc { position: static; }
+        .paper { padding: 26px 20px 34px; }
+        .meta { grid-template-columns: 1fr; }
+        h1 { font-size: 26px; }
+      }
+      @media (max-width: 520px) {
+        .topbar { align-items: flex-start; gap: 10px; padding: 10px 12px; }
+        .brand { max-width: 145px; line-height: 1.35; }
+        .top-actions { flex: 1; justify-content: flex-end; gap: 6px; }
+        .top-actions .button { min-height: 32px; padding: 0 9px; font-size: 12px; }
+        .layout { margin-top: 12px; }
+        .toc { display: none; }
+      }
+      @media print {
+        body { background: #fff; }
+        .topbar, .toc { display: none; }
+        .layout { display: block; max-width: none; margin: 0; padding: 0; }
+        .paper { padding: 0; border: 0; box-shadow: none; }
+        h2 { break-after: avoid; }
+        table, .formula, .note { break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">501 元以上专项奖励</span>
+      <nav class="top-actions" aria-label="文档操作">
+        <a class="button" href="./index.html">返回原型</a>
+        <button class="button button-primary" type="button" onclick="window.print()">打印 / 保存 PDF</button>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <nav class="toc" aria-label="目录">
+        <strong>产品文档目录</strong>
+        <a href="#summary">1. 方案摘要</a>
+        <a href="#rules">2. 奖励规则</a>
+        <a href="#channel">3. 渠道互斥</a>
+        <a href="#interaction">4. 后台交互</a>
+        <a href="#payment">5. 付款明细</a>
+        <a href="#refund">6. 退款处理</a>
+        <a href="#report">7. 发放报表</a>
+        <a href="#acceptance">8. 验收标准</a>
+        <a href="#pending">9. 待确认事项</a>
+      </nav>
+
+      <main class="paper">
+        <div class="kicker">P0 PRODUCT REQUIREMENT</div>
+        <h1>501 元以上专项奖励配置产品文档</h1>
+        <p>面向业务、财务、研发和测试的简洁评审稿。核心规则已更新，实施细节待 G1 确认。</p>
+        <div class="meta">
+          <div><span>需求编号</span><strong>REQ-20261204-001</strong></div>
+          <div><span>文档版本</span><strong>v2.0</strong></div>
+          <div><span>文档状态</span><strong>业务评审版</strong></div>
+        </div>
+
+        <section id="summary">
+          <h2>1. 方案摘要</h2>
+          <p>P0 建设两项可配置奖励：门店保底服务费补齐差额，每月首单破冰激励在成交店员自然月首笔有效成交时发放。两项奖励均支持店员、店长对象和比例配置。</p>
+          <p>订单成交时锁定规则版本、订单、渠道、回收价、自主控价奖励和人员快照。系统计算奖励后，分别生成店员奖励和店长奖励付款明细。</p>
+        </section>
+
+        <section id="rules">
+          <h2>2. 奖励规则</h2>
+          <h3>2.1 门店保底服务费</h3>
+          <p>订单渠道和回收价满足规则后，读取自主控价奖励合计。自主控价奖励达到或超过封顶金额时不补；不足时仅补差额。</p>
+          <div class="formula">自主控价奖励合计 S = 店员奖励 + 店长奖励
+应补发金额 D = max(0, 奖励保底补齐封顶金额 C - S)
+店员补发 = D × 店员补齐比例
+店长补发 = D × 店长补齐比例</div>
+          <table>
+            <thead><tr><th>场景</th><th>自主控价奖励合计</th><th>应补发</th><th>店员 70%</th><th>店长 30%</th></tr></thead>
+            <tbody>
+              <tr><td>封顶金额 ¥20</td><td>¥8 + ¥6 = ¥14</td><td>¥6</td><td>¥4.20</td><td>¥1.80</td></tr>
+              <tr><td>封顶金额 ¥20</td><td>¥15 + ¥8 = ¥23</td><td>¥0</td><td>¥0</td><td>¥0</td></tr>
+            </tbody>
+          </table>
+          <p>店员、店长比例合计必须为 100%。分币尾差计入配置顺序中的最后一名奖励对象。</p>
+
+          <h3>2.2 每月首单破冰激励</h3>
+          <p>成交店员在自然月内首次有效成交时发放，按配置的首单奖励金额和对象比例拆分。首单按店员统计，不按门店统计。</p>
+          <div class="formula">幂等键 = 店员ID + YYYYMM + MONTHLY_FIRST_ORDER
+店员奖励 = 首单奖励金额 × 店员比例
+店长奖励 = 首单奖励金额 × 店长比例</div>
+          <p>不同店员在同一门店可分别获奖。同一店员同月只允许一笔有效首单。</p>
+        </section>
+
+        <section id="channel">
+          <h2>3. 渠道互斥与父子继承</h2>
+          <ul>
+            <li>同一渠道全局只能出现在一条有效配置中。</li>
+            <li>父渠道被占用后，其子渠道和后代渠道不能被其他配置占用。</li>
+            <li>子渠道被占用后，父渠道和全部祖先渠道不能被其他配置占用。</li>
+            <li>编辑当前规则时排除自身，不产生渠道自冲突。</li>
+            <li>保存和发布均校验；冲突时阻止操作并展示冲突渠道和占用配置。</li>
+          </ul>
+          <div class="note">该规则同时适用于门店保底和每月首单。渠道占用按生产主数据的父子层级校验。</div>
+        </section>
+
+        <section id="interaction">
+          <h2>4. 后台交互</h2>
+          <p>后台只提供“奖励规则”和“发放报表”。奖励规则列表支持查看和直接编辑；保存或发布后生成新版本，仅影响新成交订单。</p>
+          <table>
+            <thead><tr><th>奖励类型</th><th>配置字段</th><th>计算预览</th></tr></thead>
+            <tbody>
+              <tr><td>门店保底</td><td>回收价（控价前金额）、奖励保底补齐封顶金额、店员/店长比例</td><td>封顶金额、自主控价奖励合计、应补发、店员补发、店长补发</td></tr>
+              <tr><td>每月首单</td><td>首单奖励金额、店员/店长比例</td><td>首单奖励、店员奖励、店长奖励</td></tr>
+            </tbody>
+          </table>
+          <p>原型顶栏提供“产品文档”链接，直接打开本页面；页内可返回原型或打印为 PDF。</p>
+        </section>
+
+        <section id="payment">
+          <h2>5. 付款明细</h2>
+          <p>每个奖励对象生成一条独立付款明细。付款对象为店员或店长本人，对象角色为店员奖励或店长奖励，付款来源统一记录为“店员现金奖励”。</p>
+          <p>店员与店长为同一人时，仍分别生成店员奖励、店长奖励两条明细并正常发放，不合并、不取消任一角色奖励。</p>
+          <p>人员或账户无法解析时，在生成付款明细前拦截，不创建失败流水。</p>
+        </section>
+
+        <section id="refund">
+          <h2>6. 退款处理</h2>
+          <h3>6.1 门店保底</h3>
+          <p>订单退款后补齐奖励作废。未提现金额收回，已提现金额等额退回或扣回。</p>
+          <h3>6.2 每月首单</h3>
+          <ol>
+            <li>奖励未提现时，作废并收回金额。</li>
+            <li>奖励已提现时，先退回或扣回奖励，再退旧机款。</li>
+            <li>释放该成交店员当月首单资格。</li>
+            <li>该店员再次有效成交时，可重新获得当月首单奖励。</li>
+          </ol>
+        </section>
+
+        <section id="report">
+          <h2>7. 发放报表</h2>
+          <p>发放报表支持按订单、奖励类型、渠道、收款人、付款来源和状态查询，并导出当前筛选结果。</p>
+          <p>报表展示奖励流水、订单、规则版本、回收价、计算依据、店员奖励、店长奖励、付款来源、发放状态和退款追回状态。导出字段和范围与当前筛选和列表一致。</p>
+        </section>
+
+        <section id="acceptance">
+          <h2>8. 验收标准</h2>
+          <table>
+            <thead><tr><th>编号</th><th>场景</th><th>预期结果</th></tr></thead>
+            <tbody>
+              <tr><td>AC-001</td><td>自主控价奖励 ¥23，封顶 ¥20</td><td>不补</td></tr>
+              <tr><td>AC-002</td><td>自主控价奖励 ¥14，封顶 ¥20</td><td>补发 ¥6</td></tr>
+              <tr><td>AC-003</td><td>补发 ¥6，比例 70% / 30%</td><td>店员 ¥4.20，店长 ¥1.80</td></tr>
+              <tr><td>AC-004</td><td>同一渠道已有任意有效配置</td><td>阻止其他配置保存</td></tr>
+              <tr><td>AC-005</td><td>编辑当前规则</td><td>排除自身，不误报冲突</td></tr>
+              <tr><td>AC-006</td><td>同店员当月第二笔有效成交</td><td>不再发放月度首单</td></tr>
+              <tr><td>AC-007</td><td>已提现首单奖励退款</td><td>先追回奖励，再退旧机款</td></tr>
+              <tr><td>AC-008</td><td>店员与店长是同一人</td><td>两条付款明细分别正常发放</td></tr>
+              <tr><td>AC-009</td><td>筛选后导出</td><td>导出与当前筛选一致</td></tr>
+              <tr><td>AC-010</td><td>点击顶栏“产品文档”</td><td>新窗口打开本页面</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="pending">
+          <h2>9. 待确认事项</h2>
+          <table>
+            <thead><tr><th>编号</th><th>问题</th><th>确认方</th></tr></thead>
+            <tbody>
+              <tr><td>Q-001</td><td>回收价和自主控价奖励的正式物理字段</td><td>业务、研发</td></tr>
+              <tr><td>Q-002</td><td>渠道主数据正式父子层级和子渠道编码</td><td>业务、研发</td></tr>
+              <tr><td>Q-003</td><td>已提现奖励的退回或扣回能力</td><td>业务、财务</td></tr>
+              <tr><td>Q-004</td><td>奖励对象或账户缺失时的前置拦截责任</td><td>业务、研发、财务</td></tr>
+            </tbody>
+          </table>
+          <div class="note">公网文档使用脱敏评审信息，不包含真实人员、账户、生产接口、Token 或内部 Word 文件。</div>
+        </section>
+
+        <footer class="footer">文档更新时间：2026-12-04 · <span class="status">业务评审版</span></footer>
+      </main>
+    </div>
+  </body>
+</html>
