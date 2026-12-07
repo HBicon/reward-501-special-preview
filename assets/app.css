@@ -2146,6 +2146,48 @@ body.layer-open {
   min-width: 0;
 }
 
+.tier-target-config {
+  margin: 0 10px 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--primary-border);
+  border-radius: 6px;
+}
+
+.tier-target-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.tier-target-heading strong,
+.tier-target-heading small {
+  display: block;
+}
+
+.tier-target-heading strong {
+  color: var(--text);
+  font-size: 10px;
+}
+
+.tier-target-heading strong em {
+  margin-left: 3px;
+  color: var(--red);
+  font-style: normal;
+}
+
+.tier-target-heading small {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 8px;
+}
+
+.tier-target-config .target-row {
+  padding: 8px 9px;
+}
+
 .global-config-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2484,6 +2526,12 @@ body.layer-open {
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid var(--line);
   border-radius: 5px;
+}
+
+.preview-tier-empty {
+  grid-column: 1 / -1;
+  color: var(--text-3) !important;
+  text-align: center;
 }
 
 .preview-split span,

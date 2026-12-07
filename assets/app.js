@@ -51,17 +51,22 @@
       short: "首单",
       code: "MONTHLY_FIRST_ORDER",
       status: "已发布",
-      version: "v1.6",
+      version: "v1.7",
       channels: ["door"],
       globalConfig: {
         priceTiers: [
-          { id: "monthly-tier-1", min: "501", max: "6000", amount: "20" }
+          {
+            id: "monthly-tier-1",
+            min: "501",
+            max: "6000",
+            amount: "20",
+            targets: [
+              { key: "staff", label: "店员", ratio: 70 },
+              { key: "manager", label: "店长", ratio: 30 }
+            ]
+          }
         ]
       },
-      targets: [
-        { key: "staff", label: "店员", ratio: 70, amount: 14 },
-        { key: "manager", label: "店长", ratio: 30, amount: 6 }
-      ],
       start: "2026-10-18T17:00",
       end: "",
       description: "订单命中回收价价格档位后，成交店员每自然月首笔有效成交按配置金额和对象比例发放。",
@@ -260,10 +265,6 @@
         priceTiers: [
           { id: "guarantee-tier-1", min: "501", max: "6000", amount: "20" }
         ]
-      },
-      targets: {
-        staff: { checked: true, ratio: "70" },
-        manager: { checked: true, ratio: "30" }
       }
     }
   };
@@ -478,24 +479,53 @@
     const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
     return rule.key === "guarantee"
       ? `${tiers.length} 个价格档位 / 按命中档位补齐封顶金额`
-      : `${tiers.length} 个价格档位 / 按命中档位发放首单奖励`;
+      : `${tiers.length} 个价格档位 / 每档独立配置奖励对象与比例`;
   }
 
-  function defaultGlobalConfig() {
+  function normalizeTierTargets(targets) {
+    const defaults = {
+      staff: { checked: true, ratio: "70" },
+      manager: { checked: true, ratio: "30" }
+    };
+    const isArray = Array.isArray(targets);
+    const hasTargetSource = isArray ? targets.length > 0 : Boolean(targets && typeof targets === "object");
+    return ["staff", "manager"].reduce((result, key) => {
+      const source = isArray
+        ? targets.find((target) => target.key === key)
+        : targets?.[key];
+      const fallback = defaults[key];
+      result[key] = {
+        checked: hasTargetSource ? Boolean(isArray ? source : source?.checked) : fallback.checked,
+        ratio: String(source?.ratio ?? fallback.ratio)
+      };
+      return result;
+    }, {});
+  }
+
+  function defaultGlobalConfig(type = "guarantee") {
     return {
       priceTiers: [
-        { id: `tier-${Date.now()}`, min: "501", max: "6000", amount: "20" }
+        {
+          id: `tier-${Date.now()}`,
+          min: "501",
+          max: "6000",
+          amount: "20",
+          ...(type === "monthly" ? { targets: normalizeTierTargets() } : {})
+        }
       ]
     };
   }
 
-  function normalizePriceTiers(globalConfig, type = "guarantee") {
+  function normalizePriceTiers(globalConfig, type = "guarantee", fallbackTargets = []) {
     if (Array.isArray(globalConfig?.priceTiers) && globalConfig.priceTiers.length) {
       return globalConfig.priceTiers.map((tier, index) => ({
         id: tier.id || `${type}-tier-${index + 1}`,
         min: String(tier.min ?? ""),
         max: String(tier.max ?? ""),
-        amount: String(tier.amount ?? "")
+        amount: String(tier.amount ?? ""),
+        ...(type === "monthly"
+          ? { targets: normalizeTierTargets(tier.targets || fallbackTargets) }
+          : {})
       }));
     }
     if (globalConfig?.recoveryPriceMin != null || globalConfig?.recoveryPriceMax != null) {
@@ -504,18 +534,76 @@
           id: `${type}-tier-1`,
           min: String(globalConfig.recoveryPriceMin ?? ""),
           max: String(globalConfig.recoveryPriceMax ?? ""),
-          amount: String(globalConfig.guaranteedAmount ?? "")
+          amount: String(globalConfig.guaranteedAmount ?? ""),
+          ...(type === "monthly"
+            ? { targets: normalizeTierTargets(fallbackTargets) }
+            : {})
         }
       ];
     }
-    return defaultGlobalConfig().priceTiers.map((tier, index) => ({
+    return defaultGlobalConfig(type).priceTiers.map((tier, index) => ({
       ...tier,
       id: `${type}-tier-${index + 1}`
     }));
   }
 
+  function selectedTierTargets(tier) {
+    const targets = normalizeTierTargets(tier?.targets);
+    return ["staff", "manager"]
+      .filter((key) => targets[key].checked)
+      .map((key) => ({
+        key,
+        label: key === "staff" ? "店员" : "店长",
+        ratio: Number(targets[key].ratio || 0)
+      }));
+  }
+
+  function tierRatioTotal(tier) {
+    return selectedTierTargets(tier).reduce((total, target) => total + target.ratio, 0);
+  }
+
+  function tierTargetSummary(tier) {
+    return selectedTierTargets(tier)
+      .map((target) => `${target.label} ${target.ratio}%`)
+      .join(" / ");
+  }
+
   function priceTierAmountLabel(type) {
     return type === "guarantee" ? "奖励保底补齐封顶金额" : "首单奖励金额";
+  }
+
+  function priceTierTargetsMarkup(tier, index) {
+    const targets = normalizeTierTargets(tier.targets);
+    const ratioTotal = tierRatioTotal({ ...tier, targets });
+    const selected = selectedTierTargets({ ...tier, targets });
+    const tierToken = String(tier.id || index).replace(/[^a-zA-Z0-9_-]/g, "_");
+    return `
+      <div class="tier-target-config">
+        <div class="tier-target-heading">
+          <div>
+            <strong>奖励对象与分配<em>*</em></strong>
+            <small>仅当订单命中价格档位 ${index + 1} 时使用此分配。</small>
+          </div>
+          <span class="ratio-total ${selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001 ? "is-invalid" : ""}" data-tier-ratio-total="${escapeHtml(tier.id)}">${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%</span>
+        </div>
+        <div class="target-list">
+          ${["staff", "manager"]
+            .map((key) => {
+              const label = key === "staff" ? "店员" : "店长";
+              const target = targets[key];
+              const inputId = `tier-target-${tierToken}-${key}`;
+              return `
+                <div class="target-row">
+                  <input type="checkbox" id="${inputId}" data-tier-target-check="${key}" data-tier-id="${escapeHtml(tier.id)}" ${target.checked ? "checked" : ""} />
+                  <label for="${inputId}">${label}</label>
+                  <div class="percent-input"><input type="number" min="0" max="100" step="0.01" value="${escapeHtml(target.ratio)}" aria-label="价格档位 ${index + 1} ${label}分配比例" data-tier-target-ratio="${key}" data-tier-id="${escapeHtml(tier.id)}" ${target.checked ? "" : "disabled"} /><span>%</span></div>
+                  <span class="ratio-status" data-tier-ratio-status="${key}" data-tier-id="${escapeHtml(tier.id)}" aria-hidden="true">${target.checked ? "✓" : "—"}</span>
+                </div>`;
+            })
+            .join("")}
+        </div>
+        <div class="ratio-error" data-tier-ratio-error="${escapeHtml(tier.id)}" hidden></div>
+      </div>`;
   }
 
   function priceTierMarkup(tiers, type) {
@@ -543,6 +631,7 @@
                 <small>${type === "guarantee" ? "订单命中该档位时使用此封顶金额。" : "订单命中该档位时使用此首单奖励金额。"}</small>
               </label>
             </div>
+            ${type === "monthly" ? priceTierTargetsMarkup(tier, index) : ""}
           </div>`
       )
       .join("");
@@ -624,13 +713,9 @@
     const type = rule ? rule.key || rule.type : "guarantee";
     const defaults = defaultGlobalConfig();
     const globalConfig = {
-      priceTiers: normalizePriceTiers(rule?.globalConfig || defaults, type)
+      priceTiers: normalizePriceTiers(rule?.globalConfig || defaults, type, rule?.targets || [])
     };
     const selectedChannels = rule?.channels?.length ? rule.channels : CHANNELS.map((channel) => channel.key);
-    const targets = rule?.targets || [
-      { key: "staff", label: "店员", ratio: 70, amount: 14 },
-      { key: "manager", label: "店长", ratio: 30, amount: 6 }
-    ];
     const start = rule?.start || "2026-12-04T17:00";
     const end = rule?.end || "";
     const description = rule?.description || "";
@@ -644,17 +729,7 @@
         result[channel.key] = selectedChannels.includes(channel.key);
         return result;
       }, {}),
-      globalConfig,
-      targets: {
-        staff: {
-          checked: targets.some((target) => target.key === "staff"),
-          ratio: String(targets.find((target) => target.key === "staff")?.ratio ?? 0)
-        },
-        manager: {
-          checked: targets.some((target) => target.key === "manager"),
-          ratio: String(targets.find((target) => target.key === "manager")?.ratio ?? 0)
-        }
-      }
+      globalConfig
     };
 
     const title = isCopy ? "复制并创建新版本" : isEdit ? "查看并修改规则" : "新建专项奖励规则";
@@ -727,31 +802,6 @@
                   <strong>补齐拆分依据</strong>
                   <span>不单独配置奖励对象和比例。订单成交后，读取该订单自主控价奖励的实际发放对象及比例，并按同一比例拆分补齐金额。</span>
                 </div>
-                <div class="config-subsection" id="reward-target-config" ${state.editor.type === "guarantee" ? "hidden" : ""}>
-                  <div class="config-subsection-heading">
-                    <div>
-                      <strong>奖励对象与分配<em>*</em></strong>
-                      <small>店员、店长可同时选择，比例合计必须为 100%</small>
-                    </div>
-                    <span class="ratio-total" id="ratio-total">100%</span>
-                  </div>
-                <div class="target-list" id="target-list">
-                  ${["staff", "manager"]
-                    .map((key) => {
-                      const label = key === "staff" ? "店员" : "店长";
-                      const target = state.editor.targets[key];
-                      return `
-                        <div class="target-row">
-                          <input type="checkbox" id="target-${key}" data-target-check="${key}" ${target.checked ? "checked" : ""} />
-                          <label for="target-${key}">${label}</label>
-                          <div class="percent-input"><input type="number" min="0" max="100" step="0.01" value="${escapeHtml(target.ratio)}" aria-label="${label}分配比例" data-target-ratio="${key}" ${target.checked ? "" : "disabled"} /><span>%</span></div>
-                          <span class="ratio-status" data-ratio-status="${key}" aria-hidden="true">${target.checked ? "✓" : "—"}</span>
-                        </div>`;
-                    })
-                    .join("")}
-                </div>
-                <div class="ratio-error" id="ratio-error" hidden></div>
-                </div>
                 <div class="config-subsection preview-subsection" id="reward-calculation-preview">
                 <div class="preview-card" aria-live="polite">
                   <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><small>按订单命中的价格档位计算</small></div>
@@ -791,21 +841,10 @@
 
     rule.name = state.editor.name.trim();
     rule.channels = selectedChannelKeys();
-    rule.globalConfig = { ...state.editor.globalConfig };
-    if (rule.key === "monthly") {
-      const firstTierAmount = Number(normalizePriceTiers(rule.globalConfig, rule.key)[0]?.amount || 0);
-      rule.targets = ["staff", "manager"]
-        .filter((targetKey) => state.editor.targets[targetKey].checked)
-        .map((targetKey) => {
-          const ratio = Number(state.editor.targets[targetKey].ratio || 0);
-          return {
-            key: targetKey,
-            label: targetKey === "staff" ? "店员" : "店长",
-            ratio,
-            amount: Math.round(firstTierAmount * ratio) / 100
-          };
-        });
-    }
+    rule.globalConfig = {
+      priceTiers: normalizePriceTiers(state.editor.globalConfig, rule.key)
+    };
+    delete rule.targets;
     rule.start = state.editor.start;
     rule.end = state.editor.end;
     rule.description = state.editor.description;
@@ -830,14 +869,13 @@
       }
       const parameterCell = row.querySelector('[data-label="规则参数"]');
       if (parameterCell) {
-        const targetSummary = (rule.targets || []).map((target) => `${target.label} ${target.ratio}%`).join(" / ");
         const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
         const tierSummary = tiers.length === 1
-          ? `¥${Number(tiers[0].min).toFixed(2)}–¥${Number(tiers[0].max).toFixed(2)} · 金额 ¥${Number(tiers[0].amount).toFixed(2)}`
-          : `${tiers.length} 个价格档位 · 按命中档位读取金额`;
+          ? `¥${Number(tiers[0].min).toFixed(2)}–¥${Number(tiers[0].max).toFixed(2)} · 金额 ¥${Number(tiers[0].amount).toFixed(2)}${rule.key === "monthly" ? ` · ${tierTargetSummary(tiers[0])}` : ""}`
+          : `${tiers.length} 个价格档位 · 按命中档位读取金额${rule.key === "monthly" ? "与对象分配" : ""}`;
         parameterCell.innerHTML = rule.key === "guarantee"
           ? `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 按自主控价实际发放比例补齐</small></span>`
-          : `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 成交店员每月首笔 · ${escapeHtml(targetSummary)}</small></span>`;
+          : `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 成交店员每月首笔</small></span>`;
       }
       const versionCell = row.querySelector('[data-label="版本"] .version-chip');
       if (versionCell) versionCell.textContent = rule.version;
@@ -857,26 +895,32 @@
     state.editor.end = end?.value ?? "";
     state.editor.description = description?.value ?? "";
     state.editor.globalConfig.priceTiers = Array.from(document.querySelectorAll("[data-price-tier-row]")).map(
-      (row) => ({
-        id: row.dataset.tierId,
-        min: row.querySelector('[data-tier-field="min"]')?.value ?? "",
-        max: row.querySelector('[data-tier-field="max"]')?.value ?? "",
-        amount: row.querySelector('[data-tier-field="amount"]')?.value ?? ""
-      })
+      (row) => {
+        const tier = {
+          id: row.dataset.tierId,
+          min: row.querySelector('[data-tier-field="min"]')?.value ?? "",
+          max: row.querySelector('[data-tier-field="max"]')?.value ?? "",
+          amount: row.querySelector('[data-tier-field="amount"]')?.value ?? ""
+        };
+        if (state.editor.type === "monthly") {
+          const existingTier = state.editor.globalConfig.priceTiers.find((item) => item.id === tier.id);
+          tier.targets = ["staff", "manager"].reduce((result, key) => {
+            const checkbox = row.querySelector(`[data-tier-target-check="${key}"]`);
+            const ratio = row.querySelector(`[data-tier-target-ratio="${key}"]`);
+            result[key] = {
+              checked: checkbox ? checkbox.checked : normalizeTierTargets(existingTier?.targets)[key].checked,
+              ratio: ratio?.value ?? normalizeTierTargets(existingTier?.targets)[key].ratio
+            };
+            return result;
+          }, {});
+        }
+        return tier;
+      }
     );
-
-    document.querySelectorAll("[data-target-check]").forEach((checkbox) => {
-      state.editor.targets[checkbox.dataset.targetCheck].checked = checkbox.checked;
-    });
-    document.querySelectorAll("[data-target-ratio]").forEach((input) => {
-      state.editor.targets[input.dataset.targetRatio].ratio = input.value;
-    });
   }
 
   function syncRuleEditor() {
     const type = state.editor.type;
-    const targetConfig = document.getElementById("reward-target-config");
-    if (targetConfig) targetConfig.hidden = type !== "monthly";
     const allocationSource = document.getElementById("guarantee-allocation-source");
     if (allocationSource) allocationSource.hidden = type !== "guarantee";
     const previewSection = document.getElementById("reward-calculation-preview");
@@ -895,41 +939,60 @@
     });
     const selectionSummary = document.querySelector("#channel-selection-trigger .channel-selection-summary");
     if (selectionSummary) selectionSummary.outerHTML = channelSelectionMarkup();
-    let ratioTotal = 0;
-    const targets = [];
-    ["staff", "manager"].forEach((key) => {
-      const input = document.querySelector(`[data-target-ratio="${key}"]`);
-      const checkbox = document.querySelector(`[data-target-check="${key}"]`);
-      const status = document.querySelector(`[data-ratio-status="${key}"]`);
-      if (!input || !checkbox) return;
-      input.disabled = !checkbox.checked;
-      if (status) status.textContent = checkbox.checked ? "✓" : "—";
-      if (checkbox.checked) {
-        const ratio = Number(input.value || 0);
-        ratioTotal += ratio;
-        targets.push({ key, label: key === "staff" ? "店员" : "店长", ratio });
-      }
-    });
+
+    if (type === "monthly") {
+      state.editor.globalConfig.priceTiers.forEach((tier) => {
+        tier.targets = normalizeTierTargets(tier.targets);
+      });
+      state.editor.globalConfig.priceTiers.forEach((tier) => {
+        const row = document.querySelector(`[data-price-tier-row][data-tier-id="${tier.id}"]`);
+        if (!row) return;
+        ["staff", "manager"].forEach((key) => {
+          const input = row.querySelector(`[data-tier-target-ratio="${key}"]`);
+          const checkbox = row.querySelector(`[data-tier-target-check="${key}"]`);
+          const status = row.querySelector(`[data-tier-ratio-status="${key}"]`);
+          if (!input || !checkbox) return;
+          input.disabled = !checkbox.checked;
+          if (status) status.textContent = checkbox.checked ? "✓" : "—";
+        });
+        const selected = selectedTierTargets(tier);
+        const ratioTotal = tierRatioTotal(tier);
+        const invalid = selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001;
+        const ratioTotalElement = row.querySelector(`[data-tier-ratio-total="${tier.id}"]`);
+        if (ratioTotalElement) {
+          ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
+          ratioTotalElement.classList.toggle("is-invalid", invalid);
+        }
+        const ratioError = row.querySelector(`[data-tier-ratio-error="${tier.id}"]`);
+        if (ratioError) {
+          ratioError.hidden = !invalid;
+          ratioError.textContent = selected.length === 0
+            ? "请至少选择一个奖励对象。"
+            : ratioTotal < 100
+              ? `比例尚差 ${(100 - ratioTotal).toFixed(2)}%。`
+              : ratioTotal > 100
+                ? `比例超出 ${(ratioTotal - 100).toFixed(2)}%。`
+                : "";
+        }
+      });
+    }
 
     const previewLabel = document.getElementById("preview-label");
     const previewTierList = document.getElementById("preview-tier-list");
-    const ratioError = document.getElementById("ratio-error");
-    const ratioTotalElement = document.getElementById("ratio-total");
 
     if (previewLabel) {
       previewLabel.textContent = "首单奖励计算预览";
-    }
-    if (ratioTotalElement && type === "monthly") {
-      ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
-      ratioTotalElement.classList.toggle("is-invalid", targets.length === 0 || Math.abs(ratioTotal - 100) > 0.001);
     }
     if (previewTierList) {
       previewTierList.innerHTML = (state.editor.globalConfig.priceTiers || [])
         .map((tier, tierIndex) => {
           const amount = Number(tier.amount || 0);
+          const targets = selectedTierTargets(tier);
+          const ratioTotal = tierRatioTotal(tier);
+          const allocationValid = targets.length > 0 && Math.abs(ratioTotal - 100) <= 0.001;
           const calculated = [];
           let cents = Math.round(amount * 100);
-          if (targets.length) {
+          if (allocationValid) {
             targets.forEach((target, index) => {
               const rawCents = index === targets.length - 1
                 ? cents
@@ -949,25 +1012,15 @@
                 <strong>首单 ¥${amount.toFixed(2)}</strong>
               </div>
               <div class="preview-split">
-                ${calculated
-                  .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
-                  .join("")}
+                ${allocationValid
+                  ? calculated
+                    .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
+                    .join("")
+                  : `<div class="preview-tier-empty">请先配置该档位的奖励对象，并确保比例合计为 100%。</div>`}
               </div>
             </div>`;
         })
         .join("");
-    }
-
-    if (ratioError && type === "monthly") {
-      const invalid = targets.length === 0 || Math.abs(ratioTotal - 100) > 0.001;
-      ratioError.hidden = !invalid;
-      ratioError.textContent = targets.length === 0
-        ? "请至少选择一个奖励对象。"
-        : ratioTotal < 100
-          ? `比例尚差 ${(100 - ratioTotal).toFixed(2)}%。`
-          : ratioTotal > 100
-            ? `比例超出 ${(ratioTotal - 100).toFixed(2)}%。`
-            : "";
     }
   }
 
@@ -988,7 +1041,10 @@
       id: `tier-${Date.now()}`,
       min: nextMin,
       max: "",
-      amount: lastTier?.amount || "20"
+      amount: lastTier?.amount || "20",
+      ...(state.editor.type === "monthly"
+        ? { targets: normalizeTierTargets(lastTier?.targets) }
+        : {})
     });
     renderPriceTierList();
     window.requestAnimationFrame(() => {
@@ -1013,12 +1069,6 @@
   function validateEditor() {
     const name = document.getElementById("editor-name")?.value.trim();
     const selectedChannels = CHANNELS.filter((channel) => state.editor.channels[channel.key]);
-    const ratioTotal = ["staff", "manager"].reduce((total, key) => {
-      const checked = document.querySelector(`[data-target-check="${key}"]`)?.checked;
-      if (!checked) return total;
-      return total + Number(document.querySelector(`[data-target-ratio="${key}"]`)?.value || 0);
-    }, 0);
-    const selectedTargets = Array.from(document.querySelectorAll("[data-target-check]:checked"));
 
     if (!name) return "请输入规则名称。";
     if (!selectedChannels.length) return "请至少选择一个适用渠道。";
@@ -1034,6 +1084,14 @@
       if (max <= min) return `价格档位 ${index + 1} 的最高回收价必须大于最低回收价。`;
       if (!Number.isFinite(amount) || amount <= 0) {
         return `价格档位 ${index + 1} 的${priceTierAmountLabel(state.editor.type)}必须大于 0。`;
+      }
+      if (state.editor.type === "monthly") {
+        const selectedTargets = selectedTierTargets(tier);
+        const ratioTotal = tierRatioTotal(tier);
+        if (!selectedTargets.length) return `价格档位 ${index + 1} 请至少选择一个奖励对象。`;
+        if (Math.abs(ratioTotal - 100) > 0.001) {
+          return `价格档位 ${index + 1} 的奖励分配比例合计必须为 100%。`;
+        }
       }
       normalizedTiers.push({ index, min, max });
     }
@@ -1051,10 +1109,6 @@
     if (channelConflict) {
       return `渠道已被生效配置“${channelConflict.name}”占用；同一渠道全局只能出现在一条有效配置中。`;
     }
-    if (state.editor.type === "monthly" && !selectedTargets.length) return "请至少选择一个奖励对象。";
-    if (state.editor.type === "monthly" && Math.abs(ratioTotal - 100) > 0.001) {
-      return "奖励比例合计必须为 100%。";
-    }
     return "";
   }
 
@@ -1067,7 +1121,9 @@
       <div class="detail-inline-heading"><strong>回收价价格档位</strong><span>${tiers.length} 个档位；区间含两端且互不重叠</span></div>
       ${tiers
         .map(
-          (tier, index) => `<div class="detail-row"><span>价格档位 ${index + 1} · ¥${Number(tier.min).toFixed(2)}–¥${Number(tier.max).toFixed(2)}</span><strong>${rule.key === "guarantee" ? "补齐封顶" : "首单奖励"} ¥${Number(tier.amount).toFixed(2)}</strong></div>`
+          (tier, index) => `
+            <div class="detail-row"><span>价格档位 ${index + 1} · ¥${Number(tier.min).toFixed(2)}–¥${Number(tier.max).toFixed(2)}</span><strong>${rule.key === "guarantee" ? "补齐封顶" : "首单奖励"} ¥${Number(tier.amount).toFixed(2)}</strong></div>
+            ${rule.key === "monthly" ? `<div class="detail-row"><span>价格档位 ${index + 1} · 奖励对象与分配</span><strong>${escapeHtml(tierTargetSummary(tier))}</strong></div>` : ""}`
         )
         .join("")}`;
     const targetConfigBlock = rule.key === "guarantee"
@@ -1075,15 +1131,17 @@
          <div class="detail-row"><span>奖励对象</span><strong>读取订单自主控价实际发放对象</strong></div>
          <div class="detail-row"><span>分配比例</span><strong>按各对象自主控价奖励金额占合计的比例拆分</strong></div>
          <div class="notice-box"><span>i</span><div>应补发金额为封顶金额减去自主控价奖励合计；每个对象的补发金额按其自主控价实际发放比例计算。</div></div>`
-      : `<div class="detail-inline-heading"><strong>奖励对象与分配</strong><span>比例合计必须为 100%</span></div>
-         ${(rule.targets || []).map((target) => `<div class="detail-row"><span>${target.label}</span><strong>${target.ratio}%</strong></div>`).join("")}
-         <div class="detail-row"><span>合计</span><strong>100%</strong></div>
-         <div class="notice-box"><span>i</span><div>首单奖励金额按店员、店长分配比例拆分。</div></div>`;
+      : `<div class="notice-box"><span>i</span><div>奖励对象与分配比例随价格档位保存。订单命中哪一档，就读取该档位的奖励金额、奖励对象和分配比例。</div></div>`;
     const targetSnapshot = rule.key === "guarantee"
       ? "allocation_source: autonomous_price_control_actual_distribution"
-      : `targets: ${(rule.targets || []).map((target) => `${target.key}:${target.ratio}%`).join(", ")}`;
+      : "allocation_scope: matched_price_tier";
     const tierSnapshot = tiers
-      .map((tier) => `${Number(tier.min).toFixed(2)}-${Number(tier.max).toFixed(2)}=${Number(tier.amount).toFixed(2)}`)
+      .map((tier) => {
+        const allocation = rule.key === "monthly"
+          ? `[${selectedTierTargets(tier).map((target) => `${target.key}:${target.ratio}%`).join(",")}]`
+          : "";
+        return `${Number(tier.min).toFixed(2)}-${Number(tier.max).toFixed(2)}=${Number(tier.amount).toFixed(2)}${allocation}`;
+      })
       .join(";");
     openDrawer({
       kicker: "规则详情",
@@ -1091,7 +1149,7 @@
       body: `
         <div class="detail-summary-grid">
           <div><span>规则状态</span><strong><span class="status-pill success"><i></i>${rule.status}</span></strong><small>${rule.publishedAt} 发布</small></div>
-          <div><span>规则配置</span><strong>1 组参数</strong><small>适用渠道共用同一组参数</small></div>
+          <div><span>规则配置</span><strong>${tiers.length} 个价格档位</strong><small>适用渠道共用同一组档位配置</small></div>
           <div><span>奖励类型</span><strong>${rule.label}</strong><small>${rule.code}</small></div>
           <div><span>当前版本</span><strong>${rule.version}</strong><small>发布人：${rule.publisher}</small></div>
         </div>
@@ -1103,7 +1161,8 @@
             ? `<div class="detail-row"><span>补齐封顶金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
                <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 自主控价实际发放比例</strong></div>`
             : `<div class="detail-row"><span>首单奖励金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
-               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格档位的有效成交</strong></div>`}
+               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格档位的有效成交</strong></div>
+               <div class="detail-row"><span>对象分配来源</span><strong>订单命中价格档位对应的奖励对象与比例</strong></div>`}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
           ${targetConfigBlock}
@@ -1153,7 +1212,8 @@ snapshot_on: order_created</div>
           <div class="detail-row"><span>自主控价实际发放比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
           <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${record.capAmount}</strong></div>
           <div class="detail-row"><span>应补发金额</span><strong>¥${record.amount}</strong></div>`
-            : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${record.amount}</strong></div>`}
+            : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${record.amount}</strong></div>
+               <div class="detail-row"><span>对象分配来源</span><strong>命中价格档位配置</strong></div>`}
           <div class="detail-row"><span>奖励命中原因</span><strong>${record.reason}</strong></div>
           <div class="detail-row"><span>幂等主键</span><strong>${record.idempotency}</strong></div>
         </div>
@@ -1225,7 +1285,7 @@ snapshot_on: order_created</div>
           </section>
         </div>`,
       footer: `
-        <a class="button" href="./document.html?v=2.3" target="_blank" rel="noopener">打开产品文档</a>
+        <a class="button" href="./document.html?v=2.6" target="_blank" rel="noopener">打开产品文档</a>
         <button class="button button-primary" type="button" data-action="close-drawer">了解</button>`
     });
   }
@@ -1414,7 +1474,7 @@ snapshot_on: order_created</div>
 
   drawerBody.addEventListener("input", (event) => {
     if (!drawerBody.contains(event.target)) return;
-    if (event.target.matches("[data-editor-field], [data-target-ratio], [data-tier-field]")) {
+    if (event.target.matches("[data-editor-field], [data-tier-target-ratio], [data-tier-field]")) {
       readEditorState();
       syncRuleEditor();
     }
@@ -1424,10 +1484,15 @@ snapshot_on: order_created</div>
     if (event.target.matches('input[name="reward-type"]')) {
       readEditorState();
       state.editor.type = event.target.value;
-      syncRuleEditor();
+      if (state.editor.type === "monthly") {
+        state.editor.globalConfig.priceTiers.forEach((tier) => {
+          tier.targets = normalizeTierTargets(tier.targets);
+        });
+      }
+      renderPriceTierList();
       return;
     }
-    if (event.target.matches("[data-target-check]")) {
+    if (event.target.matches("[data-tier-target-check]")) {
       readEditorState();
       syncRuleEditor();
     }

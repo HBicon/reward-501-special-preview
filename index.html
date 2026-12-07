@@ -10,7 +10,7 @@
     />
     <title>专项奖励配置｜补齐规则与发放报表</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./assets/app.css?v=20261204-price-tier-v25" />
+    <link rel="stylesheet" href="./assets/app.css?v=20261207-tier-targets-v26" />
     <link rel="stylesheet" href="./assets/admin-shell.css" />
   </head>
   <body class="admin-body">
@@ -71,7 +71,7 @@
         </nav>
 
         <div class="admin-sider-footer">
-          <div class="admin-sider-status"><span>规则版本</span><strong>v1.6</strong></div>
+          <div class="admin-sider-status"><span>规则版本</span><strong>v1.7</strong></div>
           <div class="admin-sider-status"><span>运行状态</span><strong><i aria-hidden="true"></i>静态演示</strong></div>
         </div>
       </aside>
@@ -91,7 +91,7 @@
           <div class="admin-header-right">
             <span class="admin-demo-badge">脱敏演示</span>
             <button class="header-text-action" type="button" data-action="open-plan">P0 说明</button>
-            <a class="header-text-action" href="./document.html?v=2.5" target="_blank" rel="noopener">产品文档</a>
+            <a class="header-text-action" href="./document.html?v=2.6" target="_blank" rel="noopener">产品文档</a>
             <div class="admin-user" aria-label="当前用户：业务运营">
               <span class="admin-avatar" aria-hidden="true">运</span>
               <span class="admin-user-name">业务运营</span>
@@ -112,7 +112,7 @@
               <div>
                 <div class="eyebrow">RULE CONFIGURATION</div>
                 <h1 id="rules-title">奖励规则</h1>
-                <p>两类奖励均支持添加多个回收价价格档位并独立配置金额；门店保底补齐封顶金额差额，每月首单按成交店员首笔命中档位的有效成交发放。渠道全局互斥并支持父子继承。</p>
+                <p>两类奖励均支持添加多个回收价价格档位并独立配置金额；门店保底补齐封顶金额差额，每月首单在每个档位内独立配置奖励对象与比例。渠道全局互斥并支持父子继承。</p>
               </div>
               <div class="page-actions">
                 <button class="button" type="button" data-action="open-plan">查看规则口径</button>
@@ -128,7 +128,7 @@
               </article>
               <article class="summary-strip" data-rule-summary="monthly">
                 <span class="summary-strip-icon blue" aria-hidden="true">首</span>
-                <div><small>每月首单破冰激励</small><strong>已发布 · v1.6</strong></div>
+                <div><small>每月首单破冰激励</small><strong>已发布 · v1.7</strong></div>
                 <span class="status-pill success"><i></i>生效中</span>
               </article>
               <article class="summary-strip summary-strip--action" data-action="new-rule" tabindex="0" role="button">
@@ -201,7 +201,7 @@
                       <td data-label="规则参数"><span class="parameter-stack"><strong>1 个价格档位</strong><small>¥501.00–¥6,000.00 · 首单奖励 ¥20.00 · 成交店员每月首笔 · 店员 70% / 店长 30%</small></span></td>
                       <td data-label="状态"><span class="status-pill success rule-status"><i></i>已发布</span></td>
                       <td data-label="生效时间">2026-10-18 17:00</td>
-                      <td data-label="版本"><span class="version-chip">v1.6</span></td>
+                      <td data-label="版本"><span class="version-chip">v1.7</span></td>
                       <td data-label="操作"><div class="row-actions"><button class="row-link" data-action="edit-current-rule" data-rule="monthly">查看</button><button class="row-link" data-action="edit-rule" data-rule="monthly">复制新版本</button></div></td>
                     </tr>
                   </tbody>
@@ -384,7 +384,7 @@
 
           <footer class="workspace-footer">
             <span>专项奖励配置 · P0 交互评审原型</span>
-              <span><a href="./document.html?v=2.5" target="_blank" rel="noopener">产品文档</a> · 演示数据已脱敏 · 不连接真实业务系统</span>
+              <span><a href="./document.html?v=2.6" target="_blank" rel="noopener">产品文档</a> · 演示数据已脱敏 · 不连接真实业务系统</span>
           </footer>
         </main>
       </div>
@@ -424,6 +424,6 @@
     <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="./assets/admin-shell.js"></script>
-    <script src="./assets/app.js?v=20261204-price-tier-v25"></script>
+    <script src="./assets/app.js?v=20261207-tier-targets-v26"></script>
   </body>
 </html>
