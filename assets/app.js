@@ -29,17 +29,18 @@
       short: "保底",
       code: "STORE_GUARANTEE",
       status: "已发布",
-      version: "v1.5",
+      version: "v1.6",
       channels: ["store"],
       globalConfig: {
+        triggerThreshold: "20",
         priceTiers: [
           { id: "guarantee-tier-1", min: "501", max: "6000", amount: "20" }
         ]
       },
       start: "2026-10-18T17:00",
       end: "",
-      description: "自主控价奖励合计不足封顶金额时补齐差额，按该订单自主控价实际发放对象比例拆分。",
-      condition: "渠道匹配、回收价命中配置价格档位，且自主控价奖励合计低于封顶金额",
+      description: "订单成交时校验自主控价下调发放奖励合计；低于 ¥20 时按命中价格档位补齐，并按自主控价配置比例拆分。",
+      condition: "渠道匹配、自主控价下调发放奖励合计低于 ¥20、回收价命中配置价格档位且封顶金额高于已发放奖励",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:06"
@@ -51,26 +52,20 @@
       short: "首单",
       code: "MONTHLY_FIRST_ORDER",
       status: "已发布",
-      version: "v1.7",
+      version: "v1.8",
       channels: ["door"],
       globalConfig: {
-        priceTiers: [
-          {
-            id: "monthly-tier-1",
-            min: "501",
-            max: "6000",
-            amount: "20",
-            targets: [
-              { key: "staff", label: "店员", ratio: 70 },
-              { key: "manager", label: "店长", ratio: 30 }
-            ]
-          }
+        threshold: "501",
+        amount: "20",
+        targets: [
+          { key: "staff", label: "店员", ratio: 70 },
+          { key: "manager", label: "店长", ratio: 30 }
         ]
       },
       start: "2026-10-18T17:00",
       end: "",
-      description: "订单命中回收价价格档位后，成交店员每自然月首笔有效成交按配置金额和对象比例发放。",
-      condition: "渠道匹配、回收价命中配置价格档位，且为该成交店员本自然月首笔命中价格档位的有效成交",
+      description: "成交店员每自然月首笔有效成交价超过配置门槛时，按配置金额、对象和比例发放；店长按每个店员首单分别获得奖励。",
+      condition: "渠道匹配、成交店员本自然月首笔有效成交且成交价超过配置门槛",
       scope: "全部门店",
       publisher: "财务审核员",
       publishedAt: "2026-12-04 17:02"
@@ -89,24 +84,25 @@
       store: "星河路店",
       staff: "林晓",
       manager: "陈锋",
+      transactionPrice: "5180.00",
       recoveryPrice: "5180.00",
       configuredRecoveryPriceRange: "501.00–6000.00",
       baseStaffAward: "8.00",
       baseManagerAward: "6.00",
       capAmount: "20.00",
       amount: "6.00",
-      staffAmount: "3.43",
-      managerAmount: "2.57",
-      staffRatio: 57.14,
-      managerRatio: 42.86,
+      staffAmount: "4.20",
+      managerAmount: "1.80",
+      staffRatio: 70,
+      managerRatio: 30,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 14:32:08",
-      version: "v1.5",
-      reason: "自主控价奖励合计 ¥14.00，按实际发放比例 57.14% / 42.86% 补齐 ¥6.00",
+      version: "v1.6",
+      reason: "自主控价下调发放奖励合计 ¥14.00，低于 ¥20；按命中档位补齐 ¥6.00，并按自主控价配置比例 70% / 30% 拆分",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；已提现部分等额退回或扣回。",
-      idempotency: "订单ID + STORE_GUARANTEE + v1.5"
+      idempotency: "订单ID + STORE_GUARANTEE + v1.6"
     },
     "R-20261204-002": {
       id: "R-20261204-002",
@@ -119,8 +115,9 @@
       store: "云栖店",
       staff: "周言",
       manager: "刘畅",
-      recoveryPrice: "3820.00",
-      configuredRecoveryPriceRange: "501.00–6000.00",
+      transactionPrice: "3820.00",
+      recoveryPrice: "3650.00",
+      configuredThreshold: "501.00",
       amount: "20.00",
       staffAmount: "14.00",
       managerAmount: "6.00",
@@ -129,10 +126,10 @@
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 13:48:12",
-      version: "v1.4",
-      reason: "周言 2026年12月首笔有效成交，按成交店员自然月首单规则发放",
+      version: "v1.8",
+      reason: "周言 2026年12月首笔有效成交价 ¥3820.00 超过配置门槛 ¥501.00，按店员当月首单规则发放",
       account: "店员、店长账户均已接收",
-      refundRule: "奖励已提现时先退回或扣回奖励，再退旧机款；退款成功后释放该店员当月首单资格。",
+      refundRule: "店员奖励及对应店长奖励一并作废；已提现时先退回或扣回，再退旧机款；退款成功后释放该店员当月首单资格。",
       idempotency: "店员ID + 202612 + MONTHLY_FIRST_ORDER"
     },
     "R-20261204-003": {
@@ -146,24 +143,25 @@
       store: "江湾店",
       staff: "吴桐",
       manager: "沈舟",
+      transactionPrice: "860.00",
       recoveryPrice: "860.00",
       configuredRecoveryPriceRange: "501.00–6000.00",
       baseStaffAward: "7.00",
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "8.00",
-      staffAmount: "4.67",
-      managerAmount: "3.33",
-      staffRatio: 58.33,
-      managerRatio: 41.67,
+      staffAmount: "5.60",
+      managerAmount: "2.40",
+      staffRatio: 70,
+      managerRatio: 30,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 11:20:46",
-      version: "v1.5",
-      reason: "自主控价奖励合计 ¥12.00，按实际发放比例 58.33% / 41.67% 补齐 ¥8.00",
+      version: "v1.6",
+      reason: "自主控价下调发放奖励合计 ¥12.00，低于 ¥20；按命中档位补齐 ¥8.00，并按自主控价配置比例 70% / 30% 拆分",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；已提现部分等额退回或扣回。",
-      idempotency: "订单ID + STORE_GUARANTEE + v1.5"
+      idempotency: "订单ID + STORE_GUARANTEE + v1.6"
     },
     "R-20261204-004": {
       id: "R-20261204-004",
@@ -176,8 +174,9 @@
       store: "西岸店",
       staff: "唐可",
       manager: "邵宁",
-      recoveryPrice: "1450.00",
-      configuredRecoveryPriceRange: "501.00–6000.00",
+      transactionPrice: "1450.00",
+      recoveryPrice: "1380.00",
+      configuredThreshold: "501.00",
       amount: "20.00",
       staffAmount: "14.00",
       managerAmount: "6.00",
@@ -186,10 +185,10 @@
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 10:16:31",
-      version: "v1.4",
-      reason: "唐可 2026年12月首笔有效成交，按成交店员自然月首单规则发放",
+      version: "v1.8",
+      reason: "唐可 2026年12月首笔有效成交价 ¥1450.00 超过配置门槛 ¥501.00，按店员当月首单规则发放",
       account: "店员、店长账户均已接收",
-      refundRule: "奖励已提现时先退回或扣回奖励，再退旧机款；退款成功后释放该店员当月首单资格。",
+      refundRule: "店员奖励及对应店长奖励一并作废；已提现时先退回或扣回，再退旧机款；退款成功后释放该店员当月首单资格。",
       idempotency: "店员ID + 202612 + MONTHLY_FIRST_ORDER"
     },
     "R-20261204-005": {
@@ -203,24 +202,25 @@
       store: "临港店",
       staff: "顾安",
       manager: "顾安",
+      transactionPrice: "980.00",
       recoveryPrice: "980.00",
       configuredRecoveryPriceRange: "501.00–6000.00",
       baseStaffAward: "7.00",
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "8.00",
-      staffAmount: "4.67",
-      managerAmount: "3.33",
-      staffRatio: 58.33,
-      managerRatio: 41.67,
+      staffAmount: "5.60",
+      managerAmount: "2.40",
+      staffRatio: 70,
+      managerRatio: 30,
       status: "recovering",
       statusLabel: "追回中",
       time: "2026-12-03 18:40:15",
-      version: "v1.5",
-      reason: "自主控价奖励合计 ¥12.00，按实际发放比例 58.33% / 41.67% 补齐 ¥8.00；店员与店长同为顾安，分别发放",
+      version: "v1.6",
+      reason: "自主控价下调发放奖励合计 ¥12.00，低于 ¥20；按配置比例 70% / 30% 补齐 ¥8.00；店员与店长同为顾安，分别发放",
       account: "同一人两条付款明细正常发放；退款后进入奖励追回",
       refundRule: "订单退款后补齐奖励作废；两条付款明细分别追回，已提现部分等额退回或扣回。",
-      idempotency: "订单ID + STORE_GUARANTEE + v1.5"
+      idempotency: "订单ID + STORE_GUARANTEE + v1.6"
     },
     "R-20261204-006": {
       id: "R-20261204-006",
@@ -233,24 +233,25 @@
       store: "滨江合作店",
       staff: "沈悦",
       manager: "许川",
+      transactionPrice: "2280.00",
       recoveryPrice: "2280.00",
       configuredRecoveryPriceRange: "501.00–6000.00",
       baseStaffAward: "6.00",
       baseManagerAward: "5.00",
       capAmount: "20.00",
       amount: "9.00",
-      staffAmount: "4.91",
-      managerAmount: "4.09",
-      staffRatio: 54.55,
-      managerRatio: 45.45,
+      staffAmount: "6.30",
+      managerAmount: "2.70",
+      staffRatio: 70,
+      managerRatio: 30,
       status: "success",
       statusLabel: "已发放",
       time: "2026-12-04 09:26:08",
-      version: "v1.5",
-      reason: "父渠道“到店回收”命中门店保底规则，按自主控价实际发放比例 54.55% / 45.45% 补齐",
+      version: "v1.6",
+      reason: "父渠道“到店回收”命中规则；自主控价下调发放奖励合计 ¥11.00，低于 ¥20，按配置比例 70% / 30% 补齐",
       account: "店员、店长账户均已接收",
       refundRule: "订单退款后补齐奖励作废；未提现奖励收回，已提现奖励等额退回或扣回。",
-      idempotency: "订单ID + STORE_GUARANTEE + v1.5"
+      idempotency: "订单ID + STORE_GUARANTEE + v1.6"
     }
   };
 
@@ -262,6 +263,7 @@
       type: "guarantee",
       channels: { store: true, door: true, mail: true, "store-child": true },
       globalConfig: {
+        triggerThreshold: "20",
         priceTiers: [
           { id: "guarantee-tier-1", min: "501", max: "6000", amount: "20" }
         ]
@@ -476,10 +478,12 @@
   }
 
   function ruleChannelSummary(rule) {
+    if (rule.key === "monthly") {
+      const config = normalizeMonthlyConfig(rule.globalConfig, rule.targets || []);
+      return `成交价 > ¥${Number(config.threshold).toFixed(2)} / 首单奖励 ¥${Number(config.amount).toFixed(2)}`;
+    }
     const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
-    return rule.key === "guarantee"
-      ? `${tiers.length} 个价格档位 / 按命中档位补齐封顶金额`
-      : `${tiers.length} 个价格档位 / 每档独立配置奖励对象与比例`;
+    return `${tiers.length} 个价格档位 / 自主控价奖励 < ¥20 时补齐`;
   }
 
   function normalizeTierTargets(targets) {
@@ -503,14 +507,23 @@
   }
 
   function defaultGlobalConfig(type = "guarantee") {
+    if (type === "monthly") {
+      return {
+        monthlyConfig: {
+          threshold: "501",
+          amount: "20",
+          targets: normalizeTierTargets()
+        }
+      };
+    }
     return {
+      triggerThreshold: "20",
       priceTiers: [
         {
           id: `tier-${Date.now()}`,
           min: "501",
           max: "6000",
-          amount: "20",
-          ...(type === "monthly" ? { targets: normalizeTierTargets() } : {})
+          amount: "20"
         }
       ]
     };
@@ -522,10 +535,7 @@
         id: tier.id || `${type}-tier-${index + 1}`,
         min: String(tier.min ?? ""),
         max: String(tier.max ?? ""),
-        amount: String(tier.amount ?? ""),
-        ...(type === "monthly"
-          ? { targets: normalizeTierTargets(tier.targets || fallbackTargets) }
-          : {})
+        amount: String(tier.amount ?? "")
       }));
     }
     if (globalConfig?.recoveryPriceMin != null || globalConfig?.recoveryPriceMax != null) {
@@ -534,10 +544,7 @@
           id: `${type}-tier-1`,
           min: String(globalConfig.recoveryPriceMin ?? ""),
           max: String(globalConfig.recoveryPriceMax ?? ""),
-          amount: String(globalConfig.guaranteedAmount ?? ""),
-          ...(type === "monthly"
-            ? { targets: normalizeTierTargets(fallbackTargets) }
-            : {})
+          amount: String(globalConfig.guaranteedAmount ?? "")
         }
       ];
     }
@@ -545,6 +552,35 @@
       ...tier,
       id: `${type}-tier-${index + 1}`
     }));
+  }
+
+  function normalizeMonthlyConfig(globalConfig, fallbackTargets = []) {
+    const source = globalConfig?.monthlyConfig || globalConfig || {};
+    const legacyTier = Array.isArray(globalConfig?.priceTiers) ? globalConfig.priceTiers[0] : null;
+    return {
+      threshold: String(
+        source.threshold ??
+          source.recoveryPriceMin ??
+          legacyTier?.min ??
+          "501"
+      ),
+      amount: String(
+        source.amount ??
+          source.monthlyFirstAmount ??
+          legacyTier?.amount ??
+          "20"
+      ),
+      targets: normalizeTierTargets(source.targets || legacyTier?.targets || fallbackTargets)
+    };
+  }
+
+  function normalizeRuleConfig(globalConfig, type, fallbackTargets = []) {
+    return type === "monthly"
+      ? { monthlyConfig: normalizeMonthlyConfig(globalConfig, fallbackTargets) }
+      : {
+          triggerThreshold: String(globalConfig?.triggerThreshold ?? "20"),
+          priceTiers: normalizePriceTiers(globalConfig, type, fallbackTargets)
+        };
   }
 
   function selectedTierTargets(tier) {
@@ -572,37 +608,67 @@
     return type === "guarantee" ? "奖励保底补齐封顶金额" : "首单奖励金额";
   }
 
-  function priceTierTargetsMarkup(tier, index) {
-    const targets = normalizeTierTargets(tier.targets);
-    const ratioTotal = tierRatioTotal({ ...tier, targets });
-    const selected = selectedTierTargets({ ...tier, targets });
-    const tierToken = String(tier.id || index).replace(/[^a-zA-Z0-9_-]/g, "_");
+  function targetRowsMarkup(targets, options = {}) {
+    const {
+      idPrefix = "monthly",
+      checkAttribute = "data-monthly-target-check",
+      ratioAttribute = "data-monthly-target-ratio",
+      ariaPrefix = "首单"
+    } = options;
+    const normalized = normalizeTierTargets(targets);
+    return ["staff", "manager"]
+      .map((key) => {
+        const label = key === "staff" ? "店员" : "店长";
+        const target = normalized[key];
+        const inputId = `${idPrefix}-${key}`;
+        return `
+          <div class="target-row">
+            <input type="checkbox" id="${inputId}" ${checkAttribute}="${key}" ${target.checked ? "checked" : ""} />
+            <label for="${inputId}">${label}</label>
+            <div class="percent-input"><input type="number" min="0" max="100" step="0.01" value="${escapeHtml(target.ratio)}" aria-label="${ariaPrefix} ${label}分配比例" ${ratioAttribute}="${key}" ${target.checked ? "" : "disabled"} /><span>%</span></div>
+            <span class="ratio-status" data-monthly-ratio-status="${key}" aria-hidden="true">${target.checked ? "✓" : "—"}</span>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function monthlyConfigMarkup(config) {
+    const targets = normalizeTierTargets(config.targets);
+    const ratioTotal = tierRatioTotal({ targets });
+    const selected = selectedTierTargets({ targets });
     return `
-      <div class="tier-target-config">
-        <div class="tier-target-heading">
+      <div class="monthly-trigger-card">
+        <div class="price-tier-section-heading">
           <div>
-            <strong>奖励对象与分配<em>*</em></strong>
-            <small>仅当订单命中价格档位 ${index + 1} 时使用此分配。</small>
+            <strong>首单触发与奖励配置<em>*</em></strong>
+            <small>店长按每个店员完成首单分别获得奖励。</small>
           </div>
-          <span class="ratio-total ${selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001 ? "is-invalid" : ""}" data-tier-ratio-total="${escapeHtml(tier.id)}">${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%</span>
+          <span class="ratio-total ${selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001 ? "is-invalid" : ""}" data-monthly-ratio-total>${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%</span>
         </div>
-        <div class="target-list">
-          ${["staff", "manager"]
-            .map((key) => {
-              const label = key === "staff" ? "店员" : "店长";
-              const target = targets[key];
-              const inputId = `tier-target-${tierToken}-${key}`;
-              return `
-                <div class="target-row">
-                  <input type="checkbox" id="${inputId}" data-tier-target-check="${key}" data-tier-id="${escapeHtml(tier.id)}" ${target.checked ? "checked" : ""} />
-                  <label for="${inputId}">${label}</label>
-                  <div class="percent-input"><input type="number" min="0" max="100" step="0.01" value="${escapeHtml(target.ratio)}" aria-label="价格档位 ${index + 1} ${label}分配比例" data-tier-target-ratio="${key}" data-tier-id="${escapeHtml(tier.id)}" ${target.checked ? "" : "disabled"} /><span>%</span></div>
-                  <span class="ratio-status" data-tier-ratio-status="${key}" data-tier-id="${escapeHtml(tier.id)}" aria-hidden="true">${target.checked ? "✓" : "—"}</span>
-                </div>`;
-            })
-            .join("")}
+        <div class="form-grid monthly-config-grid">
+          <label class="form-field">
+            <span>成交价门槛（不包含门槛值）<em>*</em></span>
+            <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(config.threshold)}" aria-label="成交价门槛" data-monthly-field="threshold" /></div>
+            <small>仅店员自然月首笔有效成交价大于该值时触发。</small>
+          </label>
+          <label class="form-field">
+            <span>首单奖励金额<em>*</em></span>
+            <div class="input-affix"><span>¥</span><input class="form-control" type="number" min="0.01" step="0.01" value="${escapeHtml(config.amount)}" aria-label="首单奖励金额" data-monthly-field="amount" /></div>
+            <small>每个符合首单条件的成交店员计算一次。</small>
+          </label>
         </div>
-        <div class="ratio-error" data-tier-ratio-error="${escapeHtml(tier.id)}" hidden></div>
+        <div class="tier-target-config monthly-target-config">
+          <div class="tier-target-heading">
+            <div>
+              <strong>奖励对象与分配<em>*</em></strong>
+              <small>店员只获得自己的月度首单奖励；店长随每个店员首单分别获得奖励。</small>
+            </div>
+          </div>
+          <div class="target-list">
+            ${targetRowsMarkup(targets)}
+          </div>
+          <div class="ratio-error" data-monthly-ratio-error hidden></div>
+        </div>
       </div>`;
   }
 
@@ -631,7 +697,6 @@
                 <small>${type === "guarantee" ? "订单命中该档位时使用此封顶金额。" : "订单命中该档位时使用此首单奖励金额。"}</small>
               </label>
             </div>
-            ${type === "monthly" ? priceTierTargetsMarkup(tier, index) : ""}
           </div>`
       )
       .join("");
@@ -711,10 +776,12 @@
     const isCopy = mode === "copy";
     const isEdit = mode === "edit";
     const type = rule ? rule.key || rule.type : "guarantee";
-    const defaults = defaultGlobalConfig();
-    const globalConfig = {
-      priceTiers: normalizePriceTiers(rule?.globalConfig || defaults, type, rule?.targets || [])
-    };
+    const defaults = defaultGlobalConfig(type);
+    const globalConfig = normalizeRuleConfig(
+      rule?.globalConfig || defaults,
+      type,
+      rule?.targets || []
+    );
     const selectedChannels = rule?.channels?.length ? rule.channels : CHANNELS.map((channel) => channel.key);
     const start = rule?.start || "2026-12-04T17:00";
     const end = rule?.end || "";
@@ -786,11 +853,14 @@
               </div>
               <div class="form-field full policy-config-panel" id="editor-global-fields">
                 <div class="channel-policy-heading"><strong>全局规则配置</strong><span>所有已选渠道共用</span></div>
+                ${type === "monthly"
+                  ? monthlyConfigMarkup(globalConfig.monthlyConfig)
+                  : `
                 <div class="price-tier-section">
                   <div class="price-tier-section-heading">
                     <div>
                       <strong>回收价价格档位<em>*</em></strong>
-                      <small>订单命中唯一档位后，读取该档位配置的奖励金额。</small>
+                      <small>自主控价下调发放奖励合计低于 ¥20 时，按订单回收价唯一命中档位补齐。</small>
                     </div>
                     <button class="button tier-add-button" type="button" data-action="add-price-tier">＋ 添加价格档位</button>
                   </div>
@@ -798,16 +868,32 @@
                     ${priceTierMarkup(globalConfig.priceTiers, state.editor.type)}
                   </div>
                 </div>
-                <div class="allocation-source-note" id="guarantee-allocation-source" ${state.editor.type === "monthly" ? "hidden" : ""}>
+                <div class="guarantee-trigger-card" id="guarantee-trigger-card">
+                  <div class="guarantee-trigger-heading">
+                    <div>
+                      <strong>固定触发条件</strong>
+                      <small>读取订单已有“自主控价下调发放奖励”字段，不在本规则中重复配置。</small>
+                    </div>
+                    <span>门槛 ¥20</span>
+                  </div>
+                  <div class="guarantee-trigger-rules">
+                    <div class="guarantee-trigger-rule is-blocked"><span>已发放奖励之和 ≥ ¥20</span><strong>不执行</strong></div>
+                    <div class="guarantee-trigger-rule is-active"><span>已发放奖励之和 &lt; ¥20</span><strong>执行补齐</strong></div>
+                  </div>
+                </div>
+                <div class="allocation-source-note" id="guarantee-allocation-source">
                   <strong>补齐拆分依据</strong>
-                  <span>不单独配置奖励对象和比例。订单成交后，读取该订单自主控价奖励的实际发放对象及比例，并按同一比例拆分补齐金额。</span>
+                  <span>应补发金额 = 命中档位补齐封顶金额 − 已发放奖励之和；各对象实际奖励 = 应补发金额 × 该订单自主控价配置的对象分配比例。</span>
                 </div>
-                <div class="config-subsection preview-subsection" id="reward-calculation-preview">
-                <div class="preview-card" aria-live="polite">
-                  <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><small>按订单命中的价格档位计算</small></div>
-                  <div class="preview-tier-list" id="preview-tier-list"></div>
-                </div>
-              </div>
+                `}
+                ${type === "monthly"
+                  ? `<div class="config-subsection preview-subsection" id="reward-calculation-preview">
+                      <div class="preview-card" aria-live="polite">
+                        <div class="preview-card-top"><span id="preview-label">首单奖励计算预览</span><small>按全局配置计算</small></div>
+                        <div class="preview-tier-list" id="preview-tier-list"></div>
+                      </div>
+                    </div>`
+                  : ""}
               </div>
               <label class="form-field">
                 <span>生效开始时间<em>*</em></span>
@@ -841,9 +927,7 @@
 
     rule.name = state.editor.name.trim();
     rule.channels = selectedChannelKeys();
-    rule.globalConfig = {
-      priceTiers: normalizePriceTiers(state.editor.globalConfig, rule.key)
-    };
+    rule.globalConfig = normalizeRuleConfig(state.editor.globalConfig, rule.key);
     delete rule.targets;
     rule.start = state.editor.start;
     rule.end = state.editor.end;
@@ -869,13 +953,16 @@
       }
       const parameterCell = row.querySelector('[data-label="规则参数"]');
       if (parameterCell) {
-        const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
-        const tierSummary = tiers.length === 1
-          ? `¥${Number(tiers[0].min).toFixed(2)}–¥${Number(tiers[0].max).toFixed(2)} · 金额 ¥${Number(tiers[0].amount).toFixed(2)}${rule.key === "monthly" ? ` · ${tierTargetSummary(tiers[0])}` : ""}`
-          : `${tiers.length} 个价格档位 · 按命中档位读取金额${rule.key === "monthly" ? "与对象分配" : ""}`;
-        parameterCell.innerHTML = rule.key === "guarantee"
-          ? `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 按自主控价实际发放比例补齐</small></span>`
-          : `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 成交店员每月首笔</small></span>`;
+        if (rule.key === "monthly") {
+          const config = normalizeMonthlyConfig(rule.globalConfig);
+          parameterCell.innerHTML = `<span class="parameter-stack"><strong>成交价 > ¥${Number(config.threshold).toFixed(2)}</strong><small>首单奖励 ¥${Number(config.amount).toFixed(2)} · ${escapeHtml(tierTargetSummary(config))} · 店长随每个店员首单发放</small></span>`;
+        } else {
+          const tiers = normalizePriceTiers(rule.globalConfig, rule.key);
+          const tierSummary = tiers.length === 1
+            ? `¥${Number(tiers[0].min).toFixed(2)}–¥${Number(tiers[0].max).toFixed(2)} · 补齐封顶 ¥${Number(tiers[0].amount).toFixed(2)}`
+            : `${tiers.length} 个价格档位 · 按命中档位读取补齐封顶金额`;
+          parameterCell.innerHTML = `<span class="parameter-stack"><strong>${tiers.length} 个价格档位</strong><small>${escapeHtml(tierSummary)} · 自主控价奖励 < ¥20 时补齐</small></span>`;
+        }
       }
       const versionCell = row.querySelector('[data-label="版本"] .version-chip');
       if (versionCell) versionCell.textContent = rule.version;
@@ -894,43 +981,35 @@
     state.editor.start = start?.value ?? "";
     state.editor.end = end?.value ?? "";
     state.editor.description = description?.value ?? "";
+    if (state.editor.type === "monthly") {
+      const targets = state.editor.globalConfig.monthlyConfig.targets;
+      state.editor.globalConfig.monthlyConfig = {
+        threshold: document.querySelector('[data-monthly-field="threshold"]')?.value ?? "",
+        amount: document.querySelector('[data-monthly-field="amount"]')?.value ?? "",
+        targets: ["staff", "manager"].reduce((result, key) => {
+          const checkbox = document.querySelector(`[data-monthly-target-check="${key}"]`);
+          const ratio = document.querySelector(`[data-monthly-target-ratio="${key}"]`);
+          result[key] = {
+            checked: checkbox ? checkbox.checked : targets[key].checked,
+            ratio: ratio?.value ?? targets[key].ratio
+          };
+          return result;
+        }, {})
+      };
+      return;
+    }
     state.editor.globalConfig.priceTiers = Array.from(document.querySelectorAll("[data-price-tier-row]")).map(
-      (row) => {
-        const tier = {
-          id: row.dataset.tierId,
-          min: row.querySelector('[data-tier-field="min"]')?.value ?? "",
-          max: row.querySelector('[data-tier-field="max"]')?.value ?? "",
-          amount: row.querySelector('[data-tier-field="amount"]')?.value ?? ""
-        };
-        if (state.editor.type === "monthly") {
-          const existingTier = state.editor.globalConfig.priceTiers.find((item) => item.id === tier.id);
-          tier.targets = ["staff", "manager"].reduce((result, key) => {
-            const checkbox = row.querySelector(`[data-tier-target-check="${key}"]`);
-            const ratio = row.querySelector(`[data-tier-target-ratio="${key}"]`);
-            result[key] = {
-              checked: checkbox ? checkbox.checked : normalizeTierTargets(existingTier?.targets)[key].checked,
-              ratio: ratio?.value ?? normalizeTierTargets(existingTier?.targets)[key].ratio
-            };
-            return result;
-          }, {});
-        }
-        return tier;
-      }
+      (row) => ({
+        id: row.dataset.tierId,
+        min: row.querySelector('[data-tier-field="min"]')?.value ?? "",
+        max: row.querySelector('[data-tier-field="max"]')?.value ?? "",
+        amount: row.querySelector('[data-tier-field="amount"]')?.value ?? ""
+      })
     );
   }
 
   function syncRuleEditor() {
     const type = state.editor.type;
-    const allocationSource = document.getElementById("guarantee-allocation-source");
-    if (allocationSource) allocationSource.hidden = type !== "guarantee";
-    const previewSection = document.getElementById("reward-calculation-preview");
-    if (previewSection) previewSection.hidden = type !== "monthly";
-    document.querySelectorAll("[data-tier-amount-label]").forEach((label) => {
-      label.innerHTML = `${priceTierAmountLabel(type)}<em>*</em>`;
-    });
-    document.querySelectorAll("[data-price-tier-row] [data-tier-field='amount']").forEach((input) => {
-      input.setAttribute("aria-label", priceTierAmountLabel(type));
-    });
     document.querySelectorAll("[data-type-option]").forEach((option) => {
       const selected = option.dataset.typeOption === type;
       option.classList.toggle("is-selected", selected);
@@ -940,87 +1019,72 @@
     const selectionSummary = document.querySelector("#channel-selection-trigger .channel-selection-summary");
     if (selectionSummary) selectionSummary.outerHTML = channelSelectionMarkup();
 
-    if (type === "monthly") {
-      state.editor.globalConfig.priceTiers.forEach((tier) => {
-        tier.targets = normalizeTierTargets(tier.targets);
-      });
-      state.editor.globalConfig.priceTiers.forEach((tier) => {
-        const row = document.querySelector(`[data-price-tier-row][data-tier-id="${tier.id}"]`);
-        if (!row) return;
-        ["staff", "manager"].forEach((key) => {
-          const input = row.querySelector(`[data-tier-target-ratio="${key}"]`);
-          const checkbox = row.querySelector(`[data-tier-target-check="${key}"]`);
-          const status = row.querySelector(`[data-tier-ratio-status="${key}"]`);
-          if (!input || !checkbox) return;
-          input.disabled = !checkbox.checked;
-          if (status) status.textContent = checkbox.checked ? "✓" : "—";
-        });
-        const selected = selectedTierTargets(tier);
-        const ratioTotal = tierRatioTotal(tier);
-        const invalid = selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001;
-        const ratioTotalElement = row.querySelector(`[data-tier-ratio-total="${tier.id}"]`);
-        if (ratioTotalElement) {
-          ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
-          ratioTotalElement.classList.toggle("is-invalid", invalid);
-        }
-        const ratioError = row.querySelector(`[data-tier-ratio-error="${tier.id}"]`);
-        if (ratioError) {
-          ratioError.hidden = !invalid;
-          ratioError.textContent = selected.length === 0
-            ? "请至少选择一个奖励对象。"
-            : ratioTotal < 100
-              ? `比例尚差 ${(100 - ratioTotal).toFixed(2)}%。`
-              : ratioTotal > 100
-                ? `比例超出 ${(ratioTotal - 100).toFixed(2)}%。`
-                : "";
-        }
-      });
+    if (type !== "monthly") return;
+
+    const config = state.editor.globalConfig.monthlyConfig;
+    config.targets = normalizeTierTargets(config.targets);
+    ["staff", "manager"].forEach((key) => {
+      const input = document.querySelector(`[data-monthly-target-ratio="${key}"]`);
+      const checkbox = document.querySelector(`[data-monthly-target-check="${key}"]`);
+      const status = document.querySelector(`[data-monthly-ratio-status="${key}"]`);
+      if (!input || !checkbox) return;
+      input.disabled = !checkbox.checked;
+      if (status) status.textContent = checkbox.checked ? "✓" : "—";
+    });
+
+    const selected = selectedTierTargets(config);
+    const ratioTotal = tierRatioTotal(config);
+    const invalid = selected.length === 0 || Math.abs(ratioTotal - 100) > 0.001;
+    const ratioTotalElement = document.querySelector("[data-monthly-ratio-total]");
+    if (ratioTotalElement) {
+      ratioTotalElement.textContent = `${ratioTotal.toFixed(2).replace(/\.?0+$/, "")}%`;
+      ratioTotalElement.classList.toggle("is-invalid", invalid);
+    }
+    const ratioError = document.querySelector("[data-monthly-ratio-error]");
+    if (ratioError) {
+      ratioError.hidden = !invalid;
+      ratioError.textContent = selected.length === 0
+        ? "请至少选择一个奖励对象。"
+        : ratioTotal < 100
+          ? `比例尚差 ${(100 - ratioTotal).toFixed(2)}%。`
+          : ratioTotal > 100
+            ? `比例超出 ${(ratioTotal - 100).toFixed(2)}%。`
+            : "";
     }
 
-    const previewLabel = document.getElementById("preview-label");
+    const amount = Number(config.amount || 0);
+    const calculated = [];
+    let cents = Math.round(amount * 100);
+    if (!invalid) {
+      selected.forEach((target, index) => {
+        const rawCents = index === selected.length - 1
+          ? cents
+          : Math.round((Math.round(amount * 100) * target.ratio) / 100);
+        const next = index === selected.length - 1
+          ? cents
+          : Math.min(Math.max(rawCents, 0), cents);
+        calculated.push({ ...target, cents: next });
+        cents -= next;
+      });
+      if (calculated.length && cents !== 0) calculated[0].cents += cents;
+    }
+
     const previewTierList = document.getElementById("preview-tier-list");
-
-    if (previewLabel) {
-      previewLabel.textContent = "首单奖励计算预览";
-    }
     if (previewTierList) {
-      previewTierList.innerHTML = (state.editor.globalConfig.priceTiers || [])
-        .map((tier, tierIndex) => {
-          const amount = Number(tier.amount || 0);
-          const targets = selectedTierTargets(tier);
-          const ratioTotal = tierRatioTotal(tier);
-          const allocationValid = targets.length > 0 && Math.abs(ratioTotal - 100) <= 0.001;
-          const calculated = [];
-          let cents = Math.round(amount * 100);
-          if (allocationValid) {
-            targets.forEach((target, index) => {
-              const rawCents = index === targets.length - 1
-                ? cents
-                : Math.round((Math.round(amount * 100) * target.ratio) / 100);
-              const next = index === targets.length - 1
-                ? cents
-                : Math.min(Math.max(rawCents, 0), cents);
-              calculated.push({ ...target, cents: next });
-              cents -= next;
-            });
-            if (calculated.length && cents !== 0) calculated[0].cents += cents;
-          }
-          return `
-            <div class="preview-tier-row">
-              <div class="preview-tier-heading">
-                <span>价格档位 ${tierIndex + 1} · ¥${Number(tier.min || 0).toFixed(2)}–¥${Number(tier.max || 0).toFixed(2)}</span>
-                <strong>首单 ¥${amount.toFixed(2)}</strong>
-              </div>
-              <div class="preview-split">
-                ${allocationValid
-                  ? calculated
-                    .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
-                    .join("")
-                  : `<div class="preview-tier-empty">请先配置该档位的奖励对象，并确保比例合计为 100%。</div>`}
-              </div>
-            </div>`;
-        })
-        .join("");
+      previewTierList.innerHTML = `
+        <div class="preview-tier-row">
+          <div class="preview-tier-heading">
+            <span>自然月首笔成交价 > ¥${Number(config.threshold || 0).toFixed(2)}</span>
+            <strong>首单 ¥${amount.toFixed(2)}</strong>
+          </div>
+          <div class="preview-split">
+            ${!invalid
+              ? calculated
+                .map((target) => `<div><span>${target.label} · ${target.ratio.toFixed(2)}%</span><strong>¥${(target.cents / 100).toFixed(2)}</strong></div>`)
+                .join("")
+              : `<div class="preview-tier-empty">请先配置奖励对象，并确保比例合计为 100%。</div>`}
+          </div>
+        </div>`;
     }
   }
 
@@ -1032,6 +1096,7 @@
   }
 
   function addPriceTier() {
+    if (state.editor.type !== "guarantee") return;
     readEditorState();
     const tiers = state.editor.globalConfig.priceTiers;
     const lastTier = tiers[tiers.length - 1];
@@ -1041,10 +1106,7 @@
       id: `tier-${Date.now()}`,
       min: nextMin,
       max: "",
-      amount: lastTier?.amount || "20",
-      ...(state.editor.type === "monthly"
-        ? { targets: normalizeTierTargets(lastTier?.targets) }
-        : {})
+      amount: lastTier?.amount || "20"
     });
     renderPriceTierList();
     window.requestAnimationFrame(() => {
@@ -1055,6 +1117,7 @@
   }
 
   function deletePriceTier(tierId) {
+    if (state.editor.type !== "guarantee") return;
     readEditorState();
     const tiers = state.editor.globalConfig.priceTiers;
     if (tiers.length <= 1) {
@@ -1072,6 +1135,22 @@
 
     if (!name) return "请输入规则名称。";
     if (!selectedChannels.length) return "请至少选择一个适用渠道。";
+    if (state.editor.type === "monthly") {
+      const config = state.editor.globalConfig.monthlyConfig;
+      const threshold = Number(config.threshold);
+      const amount = Number(config.amount);
+      const selectedTargets = selectedTierTargets(config);
+      const ratioTotal = tierRatioTotal(config);
+      if (!Number.isFinite(threshold) || threshold <= 0) return "成交价门槛必须大于 0。";
+      if (!Number.isFinite(amount) || amount <= 0) return "首单奖励金额必须大于 0。";
+      if (!selectedTargets.length) return "请至少选择一个奖励对象。";
+      if (Math.abs(ratioTotal - 100) > 0.001) return "首单奖励分配比例合计必须为 100%。";
+      const channelConflict = findChannelConflict(selectedChannels.map((channel) => channel.key));
+      if (channelConflict) {
+        return `渠道已被生效配置“${channelConflict.name}”占用；同一渠道全局只能出现在一条有效配置中。`;
+      }
+      return "";
+    }
     const priceTiers = state.editor.globalConfig.priceTiers || [];
     if (!priceTiers.length) return "请至少保留一个价格档位。";
     const normalizedTiers = [];
@@ -1084,14 +1163,6 @@
       if (max <= min) return `价格档位 ${index + 1} 的最高回收价必须大于最低回收价。`;
       if (!Number.isFinite(amount) || amount <= 0) {
         return `价格档位 ${index + 1} 的${priceTierAmountLabel(state.editor.type)}必须大于 0。`;
-      }
-      if (state.editor.type === "monthly") {
-        const selectedTargets = selectedTierTargets(tier);
-        const ratioTotal = tierRatioTotal(tier);
-        if (!selectedTargets.length) return `价格档位 ${index + 1} 请至少选择一个奖励对象。`;
-        if (Math.abs(ratioTotal - 100) > 0.001) {
-          return `价格档位 ${index + 1} 的奖励分配比例合计必须为 100%。`;
-        }
       }
       normalizedTiers.push({ index, min, max });
     }
@@ -1115,41 +1186,39 @@
   function openRuleDetail(key) {
     const rule = RULE_DATA[key];
     if (!rule) return;
-    const config = rule.globalConfig;
-    const tiers = normalizePriceTiers(config, rule.key);
-    const tierDetailBlock = `
-      <div class="detail-inline-heading"><strong>回收价价格档位</strong><span>${tiers.length} 个档位；区间含两端且互不重叠</span></div>
-      ${tiers
-        .map(
-          (tier, index) => `
-            <div class="detail-row"><span>价格档位 ${index + 1} · ¥${Number(tier.min).toFixed(2)}–¥${Number(tier.max).toFixed(2)}</span><strong>${rule.key === "guarantee" ? "补齐封顶" : "首单奖励"} ¥${Number(tier.amount).toFixed(2)}</strong></div>
-            ${rule.key === "monthly" ? `<div class="detail-row"><span>价格档位 ${index + 1} · 奖励对象与分配</span><strong>${escapeHtml(tierTargetSummary(tier))}</strong></div>` : ""}`
-        )
-        .join("")}`;
-    const targetConfigBlock = rule.key === "guarantee"
-      ? `<div class="detail-inline-heading"><strong>补齐拆分依据</strong><span>订单级数据，不单独配置</span></div>
-         <div class="detail-row"><span>奖励对象</span><strong>读取订单自主控价实际发放对象</strong></div>
-         <div class="detail-row"><span>分配比例</span><strong>按各对象自主控价奖励金额占合计的比例拆分</strong></div>
-         <div class="notice-box"><span>i</span><div>应补发金额为封顶金额减去自主控价奖励合计；每个对象的补发金额按其自主控价实际发放比例计算。</div></div>`
-      : `<div class="notice-box"><span>i</span><div>奖励对象与分配比例随价格档位保存。订单命中哪一档，就读取该档位的奖励金额、奖励对象和分配比例。</div></div>`;
-    const targetSnapshot = rule.key === "guarantee"
-      ? "allocation_source: autonomous_price_control_actual_distribution"
-      : "allocation_scope: matched_price_tier";
-    const tierSnapshot = tiers
-      .map((tier) => {
-        const allocation = rule.key === "monthly"
-          ? `[${selectedTierTargets(tier).map((target) => `${target.key}:${target.ratio}%`).join(",")}]`
-          : "";
-        return `${Number(tier.min).toFixed(2)}-${Number(tier.max).toFixed(2)}=${Number(tier.amount).toFixed(2)}${allocation}`;
-      })
-      .join(";");
+    const isMonthly = rule.key === "monthly";
+    const tiers = isMonthly ? [] : normalizePriceTiers(rule.globalConfig, rule.key);
+    const monthlyConfig = isMonthly ? normalizeMonthlyConfig(rule.globalConfig) : null;
+    const tierDetailBlock = isMonthly
+      ? `<div class="detail-inline-heading"><strong>首单触发与奖励配置</strong><span>按店员成交价门槛判断</span></div>
+         <div class="detail-row"><span>成交价门槛</span><strong>成交价 > ¥${Number(monthlyConfig.threshold).toFixed(2)}</strong></div>
+         <div class="detail-row"><span>首单奖励金额</span><strong>¥${Number(monthlyConfig.amount).toFixed(2)}</strong></div>
+         <div class="detail-row"><span>奖励对象与分配</span><strong>${escapeHtml(tierTargetSummary(monthlyConfig))}</strong></div>`
+      : `<div class="detail-inline-heading"><strong>回收价价格档位</strong><span>${tiers.length} 个档位；区间含两端且互不重叠</span></div>
+         ${tiers
+           .map(
+             (tier, index) => `
+               <div class="detail-row"><span>价格档位 ${index + 1} · ¥${Number(tier.min).toFixed(2)}–¥${Number(tier.max).toFixed(2)}</span><strong>补齐封顶 ¥${Number(tier.amount).toFixed(2)}</strong></div>`
+           )
+           .join("")}`;
+    const targetConfigBlock = isMonthly
+      ? `<div class="notice-box"><span>i</span><div>店员只获取自己的自然月首单奖励；店长随每个店员完成首单分别获得店长奖励。店员与店长为同一人时，两条付款明细均正常发放。</div></div>`
+      : `<div class="detail-inline-heading"><strong>补齐拆分依据</strong><span>订单级数据，不单独配置</span></div>
+         <div class="detail-row"><span>奖励对象</span><strong>读取订单自主控价配置的实际发放对象</strong></div>
+         <div class="detail-row"><span>分配比例</span><strong>读取订单自主控价配置的对象分配比例</strong></div>
+         <div class="notice-box"><span>i</span><div>自主控价下调发放奖励之和低于 ¥20 时，应补发金额 = 命中档位封顶金额 - 已发放奖励之和；各对象实际奖励金额 = 应补发金额 × 自主控价配置分配比例。</div></div>`;
+    const tierSnapshot = isMonthly
+      ? `threshold=gt:${Number(monthlyConfig.threshold).toFixed(2)};amount=${Number(monthlyConfig.amount).toFixed(2)};[${selectedTierTargets(monthlyConfig).map((target) => `${target.key}:${target.ratio}%`).join(",")}]`
+      : tiers
+          .map((tier) => `${Number(tier.min).toFixed(2)}-${Number(tier.max).toFixed(2)}=${Number(tier.amount).toFixed(2)}`)
+          .join(";");
     openDrawer({
       kicker: "规则详情",
       title: rule.name,
       body: `
         <div class="detail-summary-grid">
           <div><span>规则状态</span><strong><span class="status-pill success"><i></i>${rule.status}</span></strong><small>${rule.publishedAt} 发布</small></div>
-          <div><span>规则配置</span><strong>${tiers.length} 个价格档位</strong><small>适用渠道共用同一组档位配置</small></div>
+          <div><span>规则配置</span><strong>${isMonthly ? `成交价 > ¥${Number(monthlyConfig.threshold).toFixed(2)}` : `${tiers.length} 个价格档位`}</strong><small>${isMonthly ? "按店员自然月首笔成交判断" : "自主控价奖励 < ¥20 时补齐"}</small></div>
           <div><span>奖励类型</span><strong>${rule.label}</strong><small>${rule.code}</small></div>
           <div><span>当前版本</span><strong>${rule.version}</strong><small>发布人：${rule.publisher}</small></div>
         </div>
@@ -1158,11 +1227,11 @@
           <div class="detail-row"><span>适用渠道</span><strong>${channelNames(rule.channels)}</strong></div>
           ${tierDetailBlock}
           ${rule.key === "guarantee"
-            ? `<div class="detail-row"><span>补齐封顶金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
-               <div class="detail-row"><span>补齐公式</span><strong>max(0, 封顶金额 - 自主控价奖励合计) × 自主控价实际发放比例</strong></div>`
-            : `<div class="detail-row"><span>首单奖励金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
-               <div class="detail-row"><span>统计范围</span><strong>成交店员自然月首笔命中价格档位的有效成交</strong></div>
-               <div class="detail-row"><span>对象分配来源</span><strong>订单命中价格档位对应的奖励对象与比例</strong></div>`}
+            ? `<div class="detail-row"><span>触发判断</span><strong>自主控价下调发放奖励之和 < ¥20</strong></div>
+               <div class="detail-row"><span>补齐封顶金额来源</span><strong>订单命中价格档位对应的配置金额</strong></div>
+               <div class="detail-row"><span>对象分配来源</span><strong>自主控价配置的对象分配比例</strong></div>`
+            : `<div class="detail-row"><span>统计范围</span><strong>每位店员自然月首笔有效成交且成交价超过配置门槛</strong></div>
+               <div class="detail-row"><span>店长发放</span><strong>每个店员完成首单时分别获得一次店长奖励</strong></div>`}
           <div class="detail-row"><span>适用门店</span><strong>${rule.scope}</strong></div>
           <div class="detail-row"><span>生效时间</span><strong>${rule.start.replace("T", " ")}</strong></div>
           ${targetConfigBlock}
@@ -1170,14 +1239,17 @@
         </div>
         <div class="detail-block">
           <h3>规则快照</h3>
-          <div class="code-snapshot">rule_id: ${rule.code}-${rule.version}
+        <div class="code-snapshot">rule_id: ${rule.code}-${rule.version}
 channels: ${rule.channels.join(",")}
 rule_type: ${rule.code}
-price_tiers_before_price_control=${tierSnapshot}
-${rule.key === "guarantee"
-  ? `formula: max(0, matched_tier_cap_amount - existing_price_control_award_total) * actual_target_ratio`
-  : `formula: matched_tier_monthly_first_order_amount * target_ratio`}
-${targetSnapshot}
+trigger_config=${tierSnapshot}
+${isMonthly
+  ? `formula: monthly_first_order_amount * target_ratio
+manager_scope: per_staff_monthly_first_order
+idempotency: staff_id + yyyymm + MONTHLY_FIRST_ORDER`
+  : `formula: max(0, matched_tier_cap_amount - autonomous_price_control_award_total) * autonomous_price_control_target_ratio
+trigger_threshold: 20.00
+allocation_source: autonomous_price_control_config_ratio`}
 snapshot_on: order_created</div>
         </div>
         <div class="notice-box"><span>i</span><div>保存修改后生成新版本，仅影响保存后的新成交订单；已成交订单继续使用原规则快照。</div></div>`,
@@ -1204,23 +1276,28 @@ snapshot_on: order_created</div>
         </div>
         <div class="detail-block">
           <h3>命中依据</h3>
-          <div class="detail-row"><span>回收价（控价前金额）</span><strong>¥${record.recoveryPrice}</strong></div>
+          <div class="detail-row"><span>${isGuarantee ? "回收价（控价前金额）" : "成交价"}</span><strong>¥${isGuarantee ? record.recoveryPrice : record.transactionPrice}</strong></div>
+          ${isGuarantee ? "" : `<div class="detail-row"><span>回收价（控价前金额）</span><strong>¥${record.recoveryPrice}</strong></div>`}
           <div class="detail-row"><span>适用渠道</span><strong>${record.channelLabel}</strong></div>
-          <div class="detail-row"><span>规则配置价格档位</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
           ${isGuarantee ? `
+          <div class="detail-row"><span>规则配置价格档位</span><strong>¥${record.configuredRecoveryPriceRange}（含两端）</strong></div>
+          <div class="detail-row"><span>保底触发判断</span><strong>自主控价下调发放奖励合计 ¥${existingTotal.toFixed(2)} < ¥20，执行补齐；达到或超过 ¥20 不执行</strong></div>
           <div class="detail-row"><span>自主控价奖励</span><strong>店员 ¥${record.baseStaffAward} + 店长 ¥${record.baseManagerAward} = ¥${existingTotal.toFixed(2)}</strong></div>
-          <div class="detail-row"><span>自主控价实际发放比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
+          <div class="detail-row"><span>自主控价配置分配比例</span><strong>店员 ${record.staffRatio}% + 店长 ${record.managerRatio}% = 100%</strong></div>
           <div class="detail-row"><span>奖励保底补齐封顶金额</span><strong>¥${record.capAmount}</strong></div>
-          <div class="detail-row"><span>应补发金额</span><strong>¥${record.amount}</strong></div>`
-            : `<div class="detail-row"><span>首单奖励金额</span><strong>¥${record.amount}</strong></div>
-               <div class="detail-row"><span>对象分配来源</span><strong>命中价格档位配置</strong></div>`}
+          <div class="detail-row"><span>补齐计算</span><strong>¥${record.capAmount} − ¥${existingTotal.toFixed(2)} = ¥${record.amount}</strong></div>
+          <div class="detail-row"><span>对象补发明细</span><strong>店员 ¥${record.amount} × ${record.staffRatio}% = ¥${record.staffAmount}；店长 ¥${record.amount} × ${record.managerRatio}% = ¥${record.managerAmount}</strong></div>`
+            : `<div class="detail-row"><span>首单成交价门槛</span><strong>成交价 > ¥${record.configuredThreshold}</strong></div>
+               <div class="detail-row"><span>首单奖励金额</span><strong>¥${record.amount}</strong></div>
+               <div class="detail-row"><span>对象奖励计算</span><strong>店员 ¥${record.amount} × ${record.staffRatio}% = ¥${record.staffAmount}；店长 ¥${record.amount} × ${record.managerRatio}% = ¥${record.managerAmount}</strong></div>
+               <div class="detail-row"><span>店长奖励范围</span><strong>每个店员完成首单分别发放</strong></div>`}
           <div class="detail-row"><span>奖励命中原因</span><strong>${record.reason}</strong></div>
           <div class="detail-row"><span>幂等主键</span><strong>${record.idempotency}</strong></div>
         </div>
         <div class="detail-block">
           <h3>付款明细</h3>
-          <div class="detail-row"><span>店员奖励 · ${record.staff} · ${record.staffRatio}%</span><strong>¥${record.staffAmount} · 来源：店员现金奖励</strong></div>
-          <div class="detail-row"><span>店长奖励 · ${record.manager} · ${record.managerRatio}%</span><strong>¥${record.managerAmount} · 来源：店员现金奖励</strong></div>
+          <div class="detail-row"><span>店员奖励 · ${record.staff} · ${record.staffRatio}%</span><strong>¥${record.staffAmount} · 来源：店员现金奖励${isGuarantee ? " · 按下调配置分配" : ""}</strong></div>
+          <div class="detail-row"><span>店长奖励 · ${record.manager} · ${record.managerRatio}%</span><strong>¥${record.managerAmount} · 来源：店员现金奖励${isGuarantee ? " · 按下调配置分配" : " · 随店员首单"}</strong></div>
           <div class="detail-row"><span>合计 · 100%</span><strong>¥${record.amount}</strong></div>
           ${record.staff === record.manager ? `<div class="notice-box"><span>i</span><div>店员与店长为同一人，两条付款明细仍分别发放，不合并。</div></div>` : ""}
         </div>
@@ -1230,6 +1307,7 @@ snapshot_on: order_created</div>
           <div class="detail-row"><span>发放结果</span><strong>全部对象均已发放</strong></div>
           <div class="detail-row"><span>退款处理</span><strong>${record.refundRule}</strong></div>
           <div class="detail-row"><span>最近更新时间</span><strong>${record.time}</strong></div>
+          ${isGuarantee ? "" : `<div class="detail-row"><span>对应店长奖励</span><strong>与该店员当月首单绑定；店员退款时一并作废或追回</strong></div>`}
         </div>`,
       footer: `
         <button class="button" type="button" data-action="close-drawer">关闭</button>`
@@ -1249,19 +1327,20 @@ snapshot_on: order_created</div>
           <section class="plan-section">
             <h3>当前演示口径</h3>
             <ul>
-              <li>门店保底按价格档位配置回收价区间和补齐封顶金额；按自主控价实际发放对象比例拆分补齐金额。</li>
-              <li>两类奖励都支持增删价格档位；每月首单在每个档位配置首单奖励金额，并配置奖励对象和比例。</li>
-              <li>演示封顶金额为 ¥20；自主控价店员奖励 ¥8、店长奖励 ¥6，应补发 ¥6。</li>
-              <li>每月首单按成交店员统计自然月首笔命中价格档位的有效成交，不按门店统计。</li>
+              <li>门店保底成交时先判断自主控价下调发放奖励之和；达到或超过 ¥20 不执行，低于 ¥20 才进入价格档位补齐。</li>
+              <li>门店保底按命中档位的补齐封顶金额减去已发放奖励之和，再乘自主控价配置的对象分配比例。</li>
+              <li>演示自主控价店员奖励 ¥8、店长奖励 ¥6，合计 ¥14；封顶 ¥20，应补 ¥6，按配置比例 70% / 30% 分店员 ¥4.20、店长 ¥1.80。</li>
+              <li>每月首单判断成交店员自然月首笔有效成交，且成交价必须大于配置门槛；等于门槛不触发。</li>
               <li>同一渠道全局只能出现在一条有效配置中；父渠道、子渠道和祖先渠道联动校验。</li>
               <li>演示中“到店回收”是父渠道；其子渠道继承门店保底规则，其他配置不能再次占用父渠道或该子渠道。</li>
-              <li>每月首单按成交店员统计首笔命中价格档位的有效成交；未命中任何价格档位不发放，也不消耗当月首单资格。</li>
-              <li>每月首单仍配置奖励对象与比例；门店保底不单独配置对象和比例。</li>
+              <li>店员只获得自己的月度首单奖励；店长随每个店员完成首单分别获得奖励。店员与店长为同一人时，两条付款明细均正常发放。</li>
+              <li>首单奖励按配置金额 × 对象比例计算；店员、店长比例合计必须为 100%，尾差精确对平。</li>
+              <li>门店保底不单独配置对象比例，直接读取本订单自主控价配置的分配比例。</li>
               <li>店员、店长付款明细分别记录，来源统一为“店员现金奖励”；同人双身份正常发放。</li>
               <li>正常流程只有待发放和已发放，不展示发放成功率、失败或部分发放。</li>
               <li>发放报表支持筛选和导出，展示回收价、计算依据、付款来源和退款追回。</li>
               <li>P0 不提供订单追溯页面。</li>
-              <li>月度首单退款后释放资格；已提现时先退奖励，再退旧机款。</li>
+              <li>月度首单退款后，店员奖励及对应店长奖励一并作废并释放资格；已提现时先退奖励，再退旧机款。</li>
             </ul>
           </section>
           <section class="plan-section">
@@ -1271,9 +1350,9 @@ snapshot_on: order_created</div>
           <section class="plan-section">
             <h3>本轮已确认</h3>
             <div class="plan-confirm-list">
-              <div><code>R-001</code><span>门店保底改为补齐封顶金额差额</span></div>
+              <div><code>R-001</code><span>门店保底按固定 ¥20 门槛判断，低于门槛后按配置比例补齐</span></div>
               <div><code>R-002</code><span>同一渠道全局只允许一条有效配置，支持父子继承</span></div>
-              <div><code>R-003</code><span>月度首单按成交店员统计首笔命中价格档位的有效成交</span></div>
+              <div><code>R-003</code><span>月度首单按成交店员统计首笔达到成交价门槛的有效成交</span></div>
               <div><code>R-004</code><span>付款来源统一为“店员现金奖励”</span></div>
               <div><code>R-005</code><span>同人双身份分别生成付款明细并正常发放</span></div>
               <div><code>R-006</code><span>发放报表支持查询与导出</span></div>
@@ -1285,7 +1364,7 @@ snapshot_on: order_created</div>
           </section>
         </div>`,
       footer: `
-        <a class="button" href="./document.html?v=2.6" target="_blank" rel="noopener">打开产品文档</a>
+        <a class="button" href="./document.html?v=2.7" target="_blank" rel="noopener">打开产品文档</a>
         <button class="button button-primary" type="button" data-action="close-drawer">了解</button>`
     });
   }
@@ -1329,13 +1408,13 @@ snapshot_on: order_created</div>
   function exportRecords() {
     const visibleRows = Array.from(document.querySelectorAll("[data-record-row]")).filter((row) => !row.hidden);
     const rows = [
-      ["奖励流水号", "订单号", "奖励类型", "适用渠道", "回收价（控价前金额）", "门店", "对象角色", "收款人", "对象比例", "付款金额", "付款来源", "状态", "退款处理"],
+      ["奖励流水号", "订单号", "奖励类型", "适用渠道", "成交价", "回收价（控价前金额）", "门店", "对象角色", "收款人", "对象比例", "付款金额", "付款来源", "状态", "退款处理"],
       ...visibleRows.flatMap((row) => {
         const record = RECORD_DATA[row.dataset.recordRow];
         if (!record) return [];
         return [
-          [record.rewardNo, record.order, record.typeLabel, record.channelLabel, record.recoveryPrice, record.store, "店员奖励", record.staff, `${record.staffRatio}%`, record.staffAmount, "店员现金奖励", record.statusLabel, record.refundRule],
-          [record.rewardNo, record.order, record.typeLabel, record.channelLabel, record.recoveryPrice, record.store, "店长奖励", record.manager, `${record.managerRatio}%`, record.managerAmount, "店员现金奖励", record.statusLabel, record.refundRule]
+          [record.rewardNo, record.order, record.typeLabel, record.channelLabel, record.transactionPrice, record.recoveryPrice, record.store, "店员奖励", record.staff, `${record.staffRatio}%`, record.staffAmount, "店员现金奖励", record.statusLabel, record.refundRule],
+          [record.rewardNo, record.order, record.typeLabel, record.channelLabel, record.transactionPrice, record.recoveryPrice, record.store, "店长奖励", record.manager, `${record.managerRatio}%`, record.managerAmount, "店员现金奖励", record.statusLabel, record.refundRule]
         ];
       })
     ];
@@ -1474,7 +1553,7 @@ snapshot_on: order_created</div>
 
   drawerBody.addEventListener("input", (event) => {
     if (!drawerBody.contains(event.target)) return;
-    if (event.target.matches("[data-editor-field], [data-tier-target-ratio], [data-tier-field]")) {
+    if (event.target.matches("[data-editor-field], [data-monthly-target-ratio], [data-monthly-field], [data-tier-field]")) {
       readEditorState();
       syncRuleEditor();
     }
@@ -1483,16 +1562,22 @@ snapshot_on: order_created</div>
   drawerBody.addEventListener("change", (event) => {
     if (event.target.matches('input[name="reward-type"]')) {
       readEditorState();
-      state.editor.type = event.target.value;
-      if (state.editor.type === "monthly") {
-        state.editor.globalConfig.priceTiers.forEach((tier) => {
-          tier.targets = normalizeTierTargets(tier.targets);
-        });
-      }
-      renderPriceTierList();
+      const nextType = event.target.value;
+      buildRuleForm(
+        {
+          key: nextType,
+          name: state.editor.name,
+          description: state.editor.description,
+          channels: selectedChannelKeys(),
+          start: state.editor.start,
+          end: state.editor.end,
+          globalConfig: defaultGlobalConfig(nextType)
+        },
+        "create"
+      );
       return;
     }
-    if (event.target.matches("[data-tier-target-check]")) {
+    if (event.target.matches("[data-monthly-target-check]")) {
       readEditorState();
       syncRuleEditor();
     }
